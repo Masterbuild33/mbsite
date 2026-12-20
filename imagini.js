@@ -46,9 +46,9 @@ const imagini = {
     ""
   ],
   "exterior": [
-    "slideshow3.webp",
-    "slideshow1.webp",
     "slideshow2.webp",
+    "slideshow1.webp",
+    "slideshow3.webp",
     "slideshow4.webp"
   ]
 };

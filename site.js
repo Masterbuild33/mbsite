@@ -28,17 +28,35 @@ if(hero){
  const pics=imagini.exterior.filter(Boolean);
  const num=n=>String(n).padStart(2,'0');
  $('#total').textContent=num(pics.length);
+
+ const frames=pics.map((file,i)=>{
+  const img=i===0?$('.heroPic'):new Image();
+  img.className='heroPic';
+  img.alt=['Vedere dinspre stradă','Fațada laterală','Vila văzută din curte','Fațada cu balcon'][i]||'Exteriorul vilei';
+  if(i){
+   img.fetchPriority='low';
+   img.sizes='(max-width:760px) 50vw, (max-width:980px) 100vw, 66vw';
+   if(/^slideshow[1-4]\.webp$/.test(file)){
+    img.srcset='img/lite/'+file+' 800w, img/lite/wide-'+file+' 1600w';
+    img.src='img/lite/'+file;
+   }else img.src='img/'+file;
+  }
+  return {img,ready:img.decode?img.decode().catch(()=>{}):Promise.resolve()};
+ });
+ let requested=0;
  const advance=carousel(hero,pics.length,i=>{
-  let img=$('.heroPic');
-  const file=pics[i];
-  if(/^slideshow[1-4]\.webp$/.test(file)){
-   img.srcset='img/lite/'+file+' 800w, img/lite/wide-'+file+' 1600w';
-   img.src='img/lite/'+file;
-  }else{img.removeAttribute('srcset');img.src='img/'+file}
-  img.alt=['Vila văzută din curte','Fațada laterală','Vedere dinspre stradă','Fațada cu balcon'][i]||'Exterior Vila';
-  $('#counter').textContent=num(i+1);
-  $('.track').style.setProperty('--pos',(i+1)*100/pics.length+'%');
-  if(img.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)img.onload=()=>img.animate([{opacity:.55},{opacity:1}],450);
+  requested=i;
+  const {img,ready}=frames[i];
+  ready.then(()=>{
+   if(requested!==i||!img.naturalWidth)return;
+   const previous=$('.heroPic');
+   if(previous!==img){
+    previous.replaceWith(img);
+    if(img.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)img.animate([{opacity:.84},{opacity:1}],180);
+   }
+   $('#counter').textContent=num(i+1);
+   $('.track').style.setProperty('--pos',(i+1)*100/pics.length+'%');
+  });
  });
  const pause=document.createElement('button');
  $('.hero .controls').append(pause);
