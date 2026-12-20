@@ -24,12 +24,63 @@ function previewImage(img,file){
  else img.src=img.dataset.full;
 }
 const hero=$('.hero');
+const connection=navigator.connection||{};
+const limited=connection.saveData||/2g/.test(connection.effectiveType);
+let coverReady=!hero;
+const pending=new Map(),assets=new Map();
+let busy=0;
+function requestImage(url,priority=0){
+ if(!assets.has(url)){
+  let resolve;
+  const promise=new Promise(done=>{resolve=done});
+  const task={url,priority,promise,resolve};
+  assets.set(url,task);pending.set(url,task);
+ }
+ const job=assets.get(url);
+ job.priority=Math.max(priority,job.priority);
+ pump();
+ return job.promise;
+}
+function pump(){
+ if(document.hidden)return;
+ const jobs=[...pending.values()].sort((a,b)=>b.priority-a.priority);
+ for(const job of jobs){
+  if(job.priority<10&&(!coverReady||busy>=(limited?1:3)))return;
+  pending.delete(job.url);
+  busy++;
+  const img=new Image();
+  img.fetchPriority=job.priority>=10?'high':'low';
+  img.decoding='async';
+  img.onload=async()=>{
+   if(img.decode)try{await img.decode()}catch{}
+   busy--;job.resolve(img);pump();
+  };
+  img.onerror=()=>{busy--;assets.delete(job.url);job.resolve(null);pump()};
+  img.src=job.url;
+ }
+}
+document.addEventListener('visibilitychange',pump);
+const smallURL=file=>'img/lite/fast-'+file;
+const idle=fn=>window.requestIdleCallback?requestIdleCallback(fn,{timeout:1500}):setTimeout(fn,300);
+function warmPages(){
+ if(limited||!hero)return;
+ // Only lightweight previews. Originals are requested on demand.
+ for(const file of imagini.schite.filter(Boolean))requestImage('img/'+file,1);
+ requestImage('img/lite/etapa-4444.webp',0);
+ const groups=['finisaje','fundatie','structura','acoperis'].map(k=>imagini[k].filter(f=>thumbnails.has(f)));
+ for(const group of groups)if(group.length)requestImage(smallURL(group[0]),2);
+ for(const group of groups)for(const file of group)requestImage(smallURL(file),1);
+}
 if(hero){
  const pics=imagini.exterior.filter(Boolean);
  const num=n=>String(n).padStart(2,'0');
  $('#total').textContent=num(pics.length);
 
- const frames=pics.map((file,i)=>{
+ const frames=[];
+ let started=false;
+ function frame(i){
+  if(frames[i])return frames[i];
+  const file=pics[i];
   const img=i===0?$('.heroPic'):new Image();
   img.className='heroPic';
   img.alt=['Vedere dinspre stradă','Fațada laterală','Vila văzută din curte','Fațada cu balcon'][i]||'Exteriorul vilei';
@@ -41,12 +92,23 @@ if(hero){
     img.src='img/lite/'+file;
    }else img.src='img/'+file;
   }
-  return {img,ready:img.decode?img.decode().catch(()=>{}):Promise.resolve()};
+  const ready=new Promise(resolve=>{
+   if(img.complete)resolve();
+   else {img.onload=resolve;img.onerror=resolve}
+  }).then(async()=>{if(img.decode)try{await img.decode()}catch{}});
+  return frames[i]={img,ready};
+ }
+ $('#counter').textContent='01';
+ frame(0).ready.then(async()=>{
+  started=true;schedule();
+  await Promise.all(pics.slice(1).map((_,i)=>frame(i+1).ready));
+  coverReady=true;pump();
+  setTimeout(()=>idle(warmPages),700);
  });
  let requested=0;
  const advance=carousel(hero,pics.length,i=>{
   requested=i;
-  const {img,ready}=frames[i];
+  const {img,ready}=frame(i);
   ready.then(()=>{
    if(requested!==i||!img.naturalWidth)return;
    const previous=$('.heroPic');
@@ -66,7 +128,7 @@ if(hero){
   clearInterval(timer);
   pause.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+(playing?'M9 5v14M15 5v14':'M7 4v16l12-8z')+'"/></svg>';
   pause.setAttribute('aria-label',playing?'Oprește derularea':'Pornește derularea');
-  if(visible&&playing&&!document.hidden)timer=setInterval(()=>advance(1),3000);
+  if(visible&&playing&&!document.hidden&&started)timer=setInterval(()=>{if(frame((requested+1)%pics.length).img.naturalWidth)advance(1)},3000);
  }
  pause.onclick=()=>{playing=!playing;schedule()};
  for(const event of ['click','touchend','keydown'])hero.addEventListener(event,schedule);
@@ -75,53 +137,62 @@ if(hero){
  schedule();
 }
 
- // Retain only the current frame and its neighbours, including decoded pixels.
+// Short taps use cached previews. Fetch the larger version only after settling.
 function bufferedSlides(host,count,source,describe,selected,full=false){
- const cache=new Map();
- let active=0,live=true,near=full||!('IntersectionObserver' in window);
+ let active=0,live=true,near=full||!('IntersectionObserver' in window),timer,sequence=0;
  const wrap=i=>(i+count)%count;
- function load(i,priority){
-  if(cache.has(i))return cache.get(i);
-  const img=new Image();
-  img.fetchPriority=priority;
-  img.decoding='async';
-  img.alt=describe(i);
-  const ready=new Promise(resolve=>{
-   img.onerror=()=>{cache.delete(i);resolve(null)};
-   img.onload=async()=>{
-    if(img.decode)try{await img.decode()}catch{}
-    resolve(img);
-   };
-  });
-  cache.set(i,ready);
-  img.src=source(i);
-  return ready;
- }
- function prepare(direction){
-  const keep=[active,wrap(active+direction)];
-  if(!full)keep.push(wrap(active-direction));
-  for(const key of cache.keys())if(!keep.includes(key))cache.delete(key);
-  for(const i of keep.slice(1))load(i,'low');
+ const fileAt=i=>source(i).split('/').pop();
+ function prepare(i,step){
+  if(limited)return;
+  const dir=step<0?-1:1;
+  for(const [rank,offset] of [1,-1,2,3,-2,4,5].entries()){
+   const file=fileAt(wrap(i+dir*offset));
+   if(thumbnails.has(file))requestImage(smallURL(file),9-rank);
+  }
  }
  function show(i,step=1){
   active=i;
+  clearTimeout(timer);
   if(!near||!live)return;
-  load(i,'high').then(img=>{
-   if(!live||active!==i||!img)return;
+  const token=++sequence;
+  const current=()=>live&&near&&sequence===token;
+  const file=fileAt(i),preview=thumbnails.has(file);
+  const display=img=>{
+   if(!current()||!img)return;
+   img.alt=describe(i);
    host.querySelector('img').replaceWith(img);
    selected(i);
-   prepare(step<0?-1:1);
+  };
+  const quality=()=>{
+   if(!current())return;
+   const img=new Image();
+   img.decoding='async';
+   img.fetchPriority=full?'high':'low';
+   img.onload=async()=>{
+    if(img.decode)try{await img.decode()}catch{}
+    display(img);
+   };
+   img.src=(full||!preview)?source(i):'img/lite/'+file;
+  };
+  if(!preview){quality();return}
+  const ready=requestImage(smallURL(file),step?12:10);
+  ready.then(img=>{
+   if(!current())return;
+   // Use a separate element in the lightbox so the source remains visible.
+   if(img&&(!full||step))display(full?img.cloneNode():img);
+   prepare(i,step);
+   if(full||!limited||!img)timer=setTimeout(quality,step?420:480);
   });
  }
  if(!near){
   const observer=new IntersectionObserver(([entry])=>{
    near=entry.isIntersecting;
-   if(near)show(active);
-   else cache.clear();
-  },{rootMargin:'220px'});
+   if(near)show(active,0);
+   else {sequence++;clearTimeout(timer)}
+  },{rootMargin:'0px'});
   observer.observe(host);
  }
- show.stop=()=>{live=false;cache.clear()};
+ show.stop=()=>{live=false;clearTimeout(timer)};
  return show;
 }
 const modal=$('dialog');
@@ -138,7 +209,8 @@ function zoom(button,files,title,index){
  const url=i=>files?'img/'+files[at(i)]:(pics[at(i)].dataset.full||pics[at(i)].src);
  const label=i=>files?title+' — '+(at(i)+1):pics[at(i)].alt;
  const initial=$('dialog img');
- initial.src=files?button.querySelector('img').src:pics[offset].src;
+ const thumb=files?button.querySelector('img'):pics[offset];
+ initial.src=thumb.currentSrc||thumb.src||url(0);
  initial.alt=label(0);
  viewer=bufferedSlides(modal,count,url,label,()=>{},true);
  carousel(modal,count,viewer);
@@ -155,7 +227,7 @@ const galleryLoader='IntersectionObserver' in window?new IntersectionObserver(en
   const file=img.dataset.file;
   if(thumbnails.has(file)){
    img.sizes='(max-width:760px) 44vw, 380px';
-   img.srcset='img/lite/small-'+file+' 360w, img/lite/'+file+' 600w';
+   img.srcset=matchMedia('(max-width:520px)').matches ? smallURL(file)+' 1x' : 'img/lite/small-'+file+' 360w, img/lite/'+file+' 600w';
   }
   previewImage(img,file);
  }
@@ -216,6 +288,22 @@ if(tabs.length){
   if(pending)return;
   pending=true;requestAnimationFrame(()=>{pending=false;sync()});
  },{passive:true});sync();
+}
+async function loadMap(){
+ const css=document.createElement('link');
+ css.rel='stylesheet';css.href='vendor/leaflet.css';
+ const styled=new Promise((ok,fail)=>{css.onload=ok;css.onerror=fail});
+ document.head.prepend(css);
+ function script(src){
+  return new Promise((ok,fail)=>{
+   const el=document.createElement('script');
+   el.onload=ok;el.onerror=fail;el.src=src;document.head.append(el);
+  });
+ }
+ try{
+  await Promise.all([styled,script('vendor/leaflet.js'),script('harta.js?v=21')]);
+  initMap();
+ }catch{ $('#status').textContent='Harta nu s-a încărcat. Reîncarcă pagina pentru a încerca din nou.' }
 }
 function initMap(){
  if(!window.L||typeof fundal==='undefined')return;
@@ -305,7 +393,7 @@ function initMap(){
 }
 if($('#map')){
  if(hero&&'IntersectionObserver' in window){
-  const lazyMap=new IntersectionObserver(([entry])=>{if(entry.isIntersecting){lazyMap.disconnect();initMap()}},{rootMargin:'700px'});
+  const lazyMap=new IntersectionObserver(([entry])=>{if(entry.isIntersecting){lazyMap.disconnect();loadMap()}},{rootMargin:'700px'});
   lazyMap.observe($('#map'));
  }else initMap();
 }
@@ -353,7 +441,7 @@ if(hero){
   const img=new Image();img.alt=name;btn.append(img);
   const label=i=>name+' — fotografia '+(i+1)+' din '+files.length;
   const show=bufferedSlides(btn,files.length,
-   i=>(thumbnails.has(files[i])?'img/lite/':'img/')+files[i],label,
+   i=>'img/'+files[i],label,
    j=>{btn.onclick=()=>zoom(btn,files,name,j)});
   carousel(figure,files.length,show);
  }
