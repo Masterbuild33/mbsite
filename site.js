@@ -454,10 +454,10 @@ function initMap(){
   const size=key?22:34;
   const icon=L.divIcon({className:'place '+(key||'property'),html:'<span>'+(key?symbol(key):homeIcon)+'</span>',iconSize:[size,size],iconAnchor:key?[size/2,size/2]:[size/2,size],popupAnchor:[0,key?-12:-size]});
   const pin=new Pin(point,{title:text,icon,zIndexOffset:key?0:1000});
-  return pin.bindPopup(text);
+  return pin.bindPopup(text,{className:'place-card',minWidth:50,maxWidth:210});
  }
  const house=marker(punctVila,address).addTo(map);
- house.bindTooltip('Latin Concept',{permanent:true,direction:'bottom',offset:[0,4],className:'houseLabel'});
+ house.bindTooltip('Acasă',{permanent:true,direction:'bottom',offset:[0,4],className:'houseLabel'});
  const group=L.layerGroup().addTo(map);
  const filters=$('#filters');
  if(filters){
@@ -521,19 +521,8 @@ function initMap(){
     const info=document.createElement('div');
     const title=document.createElement('strong');
     title.textContent=p.text;
-    const link=document.createElement(p.source?'a':'small');
-    if(p.source){
-    link.href=p.source;
-    link.style.cssText='visibility:visible;color:#243d35;display:inline-block;padding:6px 0;font-weight:600;text-decoration:underline';
-    link.target='_blank';
-    link.rel='noopener noreferrer';
-    link.textContent='Vezi sursa';
-    }else link.textContent='Sursă: informații din cartier';
-    const meters=Math.round(map.distance(punctVila,p.coords)/10)*10;
-    const br=()=>document.createElement('br');
-    info.append(title,br());
-    if(p.address)info.append(p.address,br());
-    info.append('Aprox. '+meters+' m în linie dreaptă de la vilă',br(),link);
+    info.append(title);
+    if(p.address)info.append(document.createElement('br'),p.address);
     const place=marker(p.coords,labels[key]+' — '+p.text,key).setPopupContent(info).addTo(group);
 
     const row=document.createElement('button');
