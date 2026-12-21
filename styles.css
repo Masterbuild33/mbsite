@@ -472,3 +472,12 @@ dialog .close{z-index:2} dialog:has(img[src$="etapa-44.webp"]) .close{right:7%}
 }
 
 #map .leaflet-tile{image-rendering:auto}
+
+.map-credits{display:flex;align-items:center;justify-content:flex-end;gap:8px;min-height:36px;color:var(--green)}
+.map-credits #map-sources{margin:0;float:none;background:none;pointer-events:auto;font:11px/1.35 Arial,sans-serif;text-align:right}
+.map-credits #map-sources[hidden]{display:none}
+.map-credits a{color:inherit;text-decoration:underline}
+.map-credits button{flex:none;width:30px;height:30px;border:1px solid var(--stone);border-radius:50%;color:inherit;font:italic bold 16px Georgia;padding:0}
+@media(pointer:coarse){
+ #map .leaflet-marker-icon.place:not(.property):is(:focus,:hover) span{transform:scale(var(--poi-scale,1))}
+}

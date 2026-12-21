@@ -304,7 +304,7 @@ async function loadMap(){
   });
  }
  try{
-  await Promise.all([styled,script('vendor/leaflet.js'),script('harta.js?v=36')]);
+  await Promise.all([styled,script('vendor/leaflet.js'),script('harta.js?v=37')]);
   initMap();
  }catch{ $('#status').textContent='Harta nu s-a încărcat. Reîncarcă pagina pentru a încerca din nou.' }
 }
@@ -357,7 +357,7 @@ async function sharpenMap(map,raster){
 function initMap(){
  if(!window.L||typeof fundal==='undefined')return;
  const touch=matchMedia('(pointer:coarse)').matches;
- const map=L.map('map',{scrollWheelZoom:false,fadeAnimation:!touch,markerZoomAnimation:!touch,inertiaMaxSpeed:touch?900:Infinity}).setView(punctVila,16);
+ const map=L.map('map',{scrollWheelZoom:false,fadeAnimation:!touch,markerZoomAnimation:true,zoomSnap:touch?0:1,bounceAtZoomLimits:!touch,inertiaMaxSpeed:touch?900:Infinity}).setView(punctVila,16);
  // Let a continuous wheel gesture cross the map without taking over page scroll.
  
  let resumeZoom;
@@ -436,10 +436,24 @@ function initMap(){
   flower:'M12 5C8-2 2 6 7 9c-7 3 1 10 5 4 4 6 12-1 5-4 5-3-1-11-5-4ZM12 13v9m0-2 6-3M12 9h.1'
  };
  const symbol=k=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+shapes[k]+'"/></svg>';
+ // Keep fractional screen coordinates through a pinch, including the final frame.
+ const Pin=touch?L.Marker.extend({
+  update(){
+   if(this._icon&&this._map){
+    const m=this._map;
+    const pos=m.project(this.getLatLng()).subtract(m.project(m.getCenter()))
+     .add(m.getSize().divideBy(2)).add(m.containerPointToLayerPoint([0,0]));
+    this._setPos(pos);
+   }
+   return this;
+  },
+  _updateZIndex(offset){if(this._icon)this._icon.style.zIndex=Math.round(this._zIndex+offset)},
+  _animateZoom(e){this._setPos(this._map._latLngToNewLayerPoint(this.getLatLng(),e.zoom,e.center))}
+ }):L.Marker;
  function marker(point,text,key){
   const size=key?22:34;
   const icon=L.divIcon({className:'place '+(key||'property'),html:'<span>'+(key?symbol(key):homeIcon)+'</span>',iconSize:[size,size],iconAnchor:key?[size/2,size/2]:[size/2,size],popupAnchor:[0,key?-12:-size]});
-  const pin=L.marker(point,{title:text,icon,zIndexOffset:key?0:1000});
+  const pin=new Pin(point,{title:text,icon,zIndexOffset:key?0:1000});
   return pin.bindPopup(text);
  }
  const house=marker(punctVila,address).addTo(map);
@@ -450,13 +464,47 @@ function initMap(){
   const labels={all:'Toate',casa:'Vilă',bus:'Autobuz',bench:'Parc',shop:'Shopping',cart:'Supermarket',gym:'Fitness',food:'Restaurant',cupcake:'Patiserie',cafea:'Cafenea',flower:'Florărie',pharmacy:'Farmacie',pet:'Animale'};
   const list=document.createElement('details');
   list.className='places';
-  $('#map').after(list);
+  const credits=document.createElement('div');
+  credits.className='map-credits';
+  const notice=map.attributionControl.getContainer();
+  notice.id='map-sources';
+  const toggle=document.createElement('button');
+  toggle.type='button';
+  toggle.setAttribute('aria-label','Sursele hărții');
+  toggle.setAttribute('aria-controls',notice.id);
+  toggle.textContent='i';
+  credits.append(notice,toggle);
+  $('#map').after(credits,list);
+  function expand(open){
+   notice.hidden=!open;
+   toggle.setAttribute('aria-expanded',String(open));
+  }
+  expand(true);
+  let timer;
+  function autoClose(){
+   clearTimeout(timer);
+   map.off('dragstart zoomstart',autoClose);
+   if(!credits.contains(document.activeElement))expand(false);
+  }
+  toggle.onclick=()=>{
+   clearTimeout(timer);
+   map.off('dragstart zoomstart',autoClose);
+   expand(notice.hidden);
+  };
+  function startCredits(){
+   timer=setTimeout(autoClose,5000);
+   map.on('dragstart zoomstart',autoClose);
+  }
   // Scale only the pictogram. Leaflet retains the original LatLng at every zoom.
   function sizeSymbols(){
    const zoom=map.getZoom();
+   if(touch){
+    map.getContainer().style.setProperty('--poi-scale',Math.min(1,Math.max(.55,.55+(zoom-13)*.15)));
+    return;
+   }
    map.getContainer().style.setProperty('--poi-scale',zoom<14?'.55':zoom===14?'.68':zoom===15?'.82':'1');
   }
-  map.on('zoomend',sizeSymbols);
+  map.on(touch?'zoom':'zoomend',sizeSymbols);
   sizeSymbols();
   function show(id){
    all('#filters button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.key===id)));
@@ -473,15 +521,19 @@ function initMap(){
     const info=document.createElement('div');
     const title=document.createElement('strong');
     title.textContent=p.text;
-    const link=document.createElement('a');
+    const link=document.createElement(p.source?'a':'small');
+    if(p.source){
     link.href=p.source;
     link.style.cssText='visibility:visible;color:#243d35;display:inline-block;padding:6px 0;font-weight:600;text-decoration:underline';
     link.target='_blank';
     link.rel='noopener noreferrer';
     link.textContent='Vezi sursa';
+    }else link.textContent='Sursă: informații din cartier';
     const meters=Math.round(map.distance(punctVila,p.coords)/10)*10;
     const br=()=>document.createElement('br');
-    info.append(title,br(),p.address,br(),'Aprox. '+meters+' m în linie dreaptă de la vilă',br(),link);
+    info.append(title,br());
+    if(p.address)info.append(p.address,br());
+    info.append('Aprox. '+meters+' m în linie dreaptă de la vilă',br(),link);
     const place=marker(p.coords,labels[key]+' — '+p.text,key).setPopupContent(info).addTo(group);
 
     const row=document.createElement('button');
@@ -499,6 +551,12 @@ function initMap(){
    b.onclick=()=>show(id);filters.append(b);
   }
   show('all');
+  if('IntersectionObserver' in window){
+   const seen=new IntersectionObserver(([entry])=>{
+    if(entry.isIntersecting){seen.disconnect();startCredits()}
+   });
+   seen.observe(credits);
+  }else startCredits();
  }
 }
 if($('#map')){
