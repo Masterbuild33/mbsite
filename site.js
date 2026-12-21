@@ -323,7 +323,49 @@ function initMap(){
  if(!touch)window.addEventListener('scroll',scrolling,{passive:true});
  map.scrollWheelZoom.enable();
  map.attributionControl.setPrefix(false);
- const layer=L.tileLayer(fundal.url,{attribution:fundal.credit,maxZoom:19,updateWhenIdle:touch,keepBuffer:touch?1:2}).addTo(map);
+ // Recolor each downloaded tile once, outside the pan and zoom handlers.
+ const colors=new Map();
+ function tone(r,g,b){
+  const key=(r<<16)|(g<<8)|b;
+  if(colors.has(key))return colors.get(key);
+  const y=(r*3+g*6+b)/10;
+  let rgb;
+  if(y<155)rgb=[y*.76,y*.9+13,y*.82+10];
+  else if(g>r+6&&g>b+4)rgb=[y-91,y-48,y-78]; // sage
+  else if(b>r+15&&b>g+3)rgb=[y-85,y-37,y-40]; // water
+  else if(r>b+35&&r>g+5)rgb=[227,181,101]; // major roads
+  else if(y>=251)rgb=[255,252,239];
+  else if(r>=g+4&&g>=b&&y<227)rgb=[y-4,y-24,y-47]; // warm stone
+  else if(y>225)rgb=[y+3,y-4,y-19];
+  else rgb=[y-19,y-22,y-34];
+  if(colors.size<4096)colors.set(key,rgb);
+  return rgb;
+ }
+ const LatinTiles=L.GridLayer.extend({
+  createTile(coords,done){
+   const tile=document.createElement('canvas');
+   tile.width=tile.height=256;
+   const ctx=tile.getContext('2d',{willReadFrequently:true});
+   const image=new Image();
+   image.crossOrigin='anonymous';
+   image.onload=()=>{
+    ctx.drawImage(image,0,0);
+    try{
+     const pixels=ctx.getImageData(0,0,256,256),d=pixels.data;
+     for(let i=0;i<d.length;i+=4){
+      const c=tone(d[i],d[i+1],d[i+2]);
+      d[i]=c[0];d[i+1]=c[1];d[i+2]=c[2];
+     }
+     ctx.putImageData(pixels,0,0);
+    }catch{ /* The original map stays visible if pixel access is restricted. */ }
+    done(null,tile);
+   };
+   image.onerror=e=>done(e,tile);
+   image.src=L.Util.template(fundal.url,coords);
+   return tile;
+  }
+ });
+ const layer=new LatinTiles({attribution:fundal.credit,maxZoom:19,updateWhenIdle:touch,keepBuffer:touch?1:2}).addTo(map);
  layer.on('tileerror',()=>$('#status').textContent='Harta nu s-a încărcat complet.');
 
  const address='Strada Toamnei nr. 27A, Bragadiru';

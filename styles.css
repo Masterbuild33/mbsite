@@ -263,8 +263,8 @@ footer .brand svg{width:36px}
 .vicinity .zone .panorama img+img{clip-path:inset(18% 0 0);mask-image:linear-gradient(transparent 18%,black 20%)}
 
 .zone figcaption{font-size:9px;line-height:1.45;color:#746f65;margin-top:4px}
-#map{--map-tone:grayscale(.4) sepia(.24) saturate(1.16) contrast(1.04)}
-#map .leaflet-tile-pane{filter:var(--map-tone)}
+
+
 #map .place.property span,#map .food span,#map .cupcake span,#map .cafea span{background:#e3b660;color:#243d35;border-color:#fff8df}
 
 #map .leaflet-control-zoom a:hover,#filters [aria-pressed=true]{background:#e8c27d;color:#243d35;border-color:#d6ad66}
@@ -298,9 +298,9 @@ footer .brand svg{width:36px}
 .stages .controls button{padding:0}
 .controls button,.photo,.tabs button,.action{touch-action:manipulation}
 @media(pointer:coarse),(max-width:760px){
- #map .leaflet-tile-pane{filter:none}
+
  #map .leaflet-map-pane{will-change:transform}
- #map .leaflet-tile{filter:var(--map-tone)}
+
 
 
  #map .leaflet-marker-icon.place:not(.property):hover span{transform:scale(var(--poi-scale,1))}
