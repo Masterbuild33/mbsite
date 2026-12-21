@@ -39,7 +39,7 @@ const imagini = {
     "planuri/curte.svg?v=65",
     "planuri/parter.svg?v=65",
     "planuri/etaj.svg?v=41",
-    "planuri/mansarda.svg?v=68"
+    "planuri/mansarda.svg?v=69"
   ],
   "interior": [
     "",
