@@ -2,10 +2,13 @@ const punctVila = [44.401291, 25.988141];
 const fundal = {url:'https://tile.openstreetmap.org/{z}/{x}/{y}.png',credit:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'};
 const locations = {
   bus: [
+    {"text":"Stația Ghidigeni nr. 59","address":"Strada Ghidigeni","coords":[44.401246,26.002627]},
+    {"text":"Stația Mărgelelor nr. 5","address":"Strada Mărgelelor","coords":[44.398862,26.003083]},
     {"text":"Cartierul Latin · 4448","address":"Prelungirea Ghencea","coords":[44.4077936,25.9902808],"source":"https://www.stb.ro/statii?ST=Cartierul+Latin"},
     {"text":"Cartierul Latin · 4086","address":"Prelungirea Ghencea","coords":[44.4084891,25.992786],"source":"https://www.stb.ro/statii?ST=Cartierul+Latin"}
   ],
   bench: [
+    {"text":"Zonă verde","address":"Zona Mărăcineni – Ghidigeni","coords":[44.396313,25.993127]},
     {"coords":[44.40533915251394,25.990457384168383],"text":"Loc de joacă 1"},
     {"coords":[44.40537474410236,25.993192460389754],"text":"Loc de joacă 2"},
     {"coords":[44.40372791819595,25.992828506715973],"text":"Loc de joacă 3"},
@@ -17,6 +20,8 @@ const locations = {
     {"text":"dm","address":"Prelungirea Ghencea 47–49","coords":[44.407,25.9901],"source":"https://www.dm.ro/store/r0a1/bragadiru/strada-prelungirea-ghencea-47-49"}
   ],
   cart: [
+    {"text":"Lidl Mărțișor","address":"Strada Mărțișor 8–12","coords":[44.401319,26.000873]},
+    {"text":"Profi Mărgelelor","address":"Strada Mărgelelor","coords":[44.398264,26.003196]},
     {"coords":[44.40700262688716,25.987824543423176],"text":"Carrefour Express"},
     {"text":"Profi","address":"Prelungirea Ghencea 47–49","coords":[44.407115,25.989894],"source":"https://am-gasit.ro/profi-prelungirea-ghencea-47-49-bragadiru-061701/"},
     {"text":"Mega Image Cartier Latin","address":"Prelungirea Ghencea 53 bis","coords":[44.40722,25.9895],"source":"https://www.mega-image.ro/storedetails/mega-image-cartier-latin"},
@@ -37,6 +42,7 @@ const locations = {
     {"text":"La Reina Pizza","address":"Strada Verii 15","coords":[44.400289,25.991554],"source":"https://www.lareinapizza.ro/contact"}
   ],
   cupcake: [
+    {"text":"Simigeria LUCA","address":"Prelungirea Ghencea 47–49","coords":[44.40738,25.99001]},
     {"coords":[44.409323459982,25.998425645972397],"text":"EM sweets"},
     {"text":"Cofetăria Aroma","address":"Prelungirea Ghencea 61","coords":[44.407293,25.987341],"source":"https://cofetariaaroma.ro/"},
     {"text":"Bob și Soare","address":"Prelungirea Ghencea 47–49, bl. F5","coords":[44.406643,25.990005],"source":"https://www.findglocal.com/RO/Bucharest/461255684287893/Bob-si-Soare---Brutarie-cu-Mestesug"}

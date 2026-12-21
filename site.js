@@ -304,7 +304,7 @@ async function loadMap(){
   });
  }
  try{
-  await Promise.all([styled,script('vendor/leaflet.js'),script('harta.js?v=37')]);
+  await Promise.all([styled,script('vendor/leaflet.js'),script('harta.js?v=40')]);
   initMap();
  }catch{ $('#status').textContent='Harta nu s-a încărcat. Reîncarcă pagina pentru a încerca din nou.' }
 }
@@ -530,14 +530,30 @@ function initMap(){
    summary.textContent='Locuri pe hartă ('+points.length+')';
    list.append(summary);
    const rows=document.createElement('div');list.append(rows);
-   points.forEach((p,i)=>{
-    const key=Object.keys(shapes).find(k=>locations[k].includes(p));
+   function describe(p){
     const info=document.createElement('div');
     const title=document.createElement('strong');
     title.textContent=p.text;
     info.append(title);
     if(p.address)info.append(document.createElement('br'),p.address);
-    const place=marker(p.coords,labels[key]+' — '+p.text,key).setPopupContent(info).addTo(group);
+    return info;
+   }
+   points.forEach(p=>{
+    const key=Object.keys(shapes).find(k=>locations[k].includes(p));
+    const place=marker(p.coords,labels[key]+' — '+p.text,key).setPopupContent(()=>{
+     const info=describe(p);
+     if(id==='all'){
+      const center=map.latLngToContainerPoint(p.coords);
+      const near=points.find(q=>q!==p && map.distance(q.coords,p.coords)<5 &&
+       center.distanceTo(map.latLngToContainerPoint(q.coords))<20);
+      if(near){
+       const extra=describe(near);
+       extra.style.marginTop='6px';
+       info.append(extra);
+      }
+     }
+     return info;
+    }).addTo(group);
 
     const row=document.createElement('button');
     row.innerHTML=symbol(key);row.append(p.text);
