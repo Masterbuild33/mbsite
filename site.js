@@ -795,7 +795,7 @@ if(hero){
   'Teren de 310 m² cu loc de parcare și terasă de 16 m².',
   'Living și loc de luat masa de 28,6 m², cu acces la terasă.',
   'Trei dormitoare, două băi, dressing și balcon de 6,6 m².',
-  '74,1 m² în total, din care 4,6 m² pentru scara interioară.'
+  '74,1 m².'
  ][i],i));
 }
 
