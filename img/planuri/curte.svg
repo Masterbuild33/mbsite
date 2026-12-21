@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="560" height="730" viewBox="0 0 560 730" role="img" aria-labelledby="name details">
-<title id="name">Curte</title><desc id="details">Teren de 310 m² cu terasă în spate și parcare în dreapta casei</desc>
+<title id="name">Curte</title><desc id="details">Teren de 310 m² cu terasă acoperită de 16 m², trepte laterale spre curte și parcare în dreapta casei</desc>
 <style>text{text-anchor:middle;fill:#243e36}.room{font-family:Georgia,'Times New Roman',serif;font-weight:600}.area{font-family:'Segoe UI',Arial,sans-serif;font-weight:500;fill:#445c52;letter-spacing:.1px}.note{font-family:Arial,sans-serif;fill:#765329;letter-spacing:1.6px}</style>
 <g stroke-linejoin="round" stroke-linecap="round">
 <path d="M63 40H280V50H336V40H497V668H63Z" stroke="#77897f" stroke-width="2.4" fill="#dbe6da"/>
@@ -13,11 +13,19 @@
 <path d="M-24-33Q0-40 24-33L19-15H-19ZM-19 29H19L23 43Q0 49-23 43ZM-24-14L-21-9V25L-24 30ZM24-14L21-9V25L24 30Z" fill="#94a69e"/>
 </g>
 <text class="room" x="422" y="627" font-size="21">Parcare</text>
-<path d="M194 175V151H261V175M199 175V157H256V175M204 175V163H251V175" fill="#eee4d3" stroke="#ae9671" stroke-width="1.5"/>
-<rect id="terasa" x="132" y="175" width="191" height="76" rx="2" fill="#eee4d3" stroke="#ac926a" stroke-width="1.3"/>
+<g id="terasa" transform="translate(108 251)">
+<title>Terasă acoperită de 16 m² cu trei trepte laterale spre curte</title>
+<path d="M0 0V-82H176V0Z" fill="#eee4d3" stroke="#a28560" stroke-width="1.25"/>
+<path d="M176-51H184V-54H192V-57H200V-5H192V-8H184V-11H176Z" fill="#f3e8d4" stroke="#987853" stroke-width="1.1"/>
+<path d="M184-51V-11M192-54V-8" stroke="#987853" stroke-width="1.1"/>
+<path d="M6-76H170" stroke="#b89971" stroke-width="2.3"/>
+<path d="M3-79h7v7H3zM84.5-79h7v7h-7zM166-79h7v7h-7z" fill="#795934" stroke="#654725" stroke-width=".8"/>
+<text class="room" x="88" y="-44" font-size="21">Terasă</text>
+<text class="area" x="88" y="-20" font-size="20">16 m²</text>
+</g>
 <path d="M108 251H347V541H235V578H108Z" stroke="#243e36" stroke-width="5" fill="#f2e7d6"/>
 <path d="M235 251H332" stroke="#fffcf6" stroke-width="5.5"/><path d="M235 251H332" stroke="#a27948" stroke-width="1.7"/><text class="room" x="280" y="107" font-size="30">Teren</text><text class="area" x="280" y="135" font-size="22">310 m²</text>
-<text class="room" x="227.5" y="207" font-size="22">Terasă</text><text class="area" x="227.5" y="233" font-size="21">16 m²</text>
+
 <text class="room" x="227" y="393" font-size="25">Amprenta casei</text><text class="area" x="227" y="425" font-size="22">7,95 × 10,90 m</text>
 <path d="M353 330H491M353 324V336M491 324V336" stroke="#77897f" stroke-width="1.5"/>
 <text class="area" x="422" y="317" font-size="20">5 m</text>
