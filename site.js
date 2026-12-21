@@ -274,11 +274,12 @@ function bedroom(parent){
  const home=parent.classList.contains('stages');
  const rooms=[['16','16,5'],['15','15,9'],['13','13,5']];
  const host=home?parent:document.createElement('div');
- if(!home){host.className='interiors';parent.append(host)}
+ if(!home){host.className='grid interiors';parent.append(host)}
  const cards=[], pairs=[];
  let current=0,visible=false,ready=false,played=false,timer;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
- const revealMs=450;
+ const emptyMs=600, revealMs=900;
+ host.style.setProperty("--room-duration",revealMs+"ms");
  function select(index){
   current=(index+rooms.length*2)%(rooms.length*2);
   const room=Math.floor(current/2);
@@ -292,13 +293,13 @@ function bedroom(parent){
   clearTimeout(timer);
   if(!ready||!visible||document.hidden||played)return;
   if(home){
-   const delay=current%2?1000+(reduced.matches?0:revealMs):450;
+   const delay=current%2?1000+(reduced.matches?0:revealMs):emptyMs;
    timer=setTimeout(()=>{select(current+1);schedule()},delay);
   }else{
    timer=setTimeout(()=>{
     played=true;
     pairs.forEach(pair=>pair.classList.add('furnished'));
-   },450);
+   },emptyMs);
   }
  }
  function manual(i,step){
@@ -315,7 +316,7 @@ function bedroom(parent){
    figure.className='bedroom';
    const label=home?'Interior':'Dormitor '+area+' m²';
    figure.innerHTML=`<button type="button" class="room-view" aria-label="Compară înainte și după, ${label}"></button>
-    <figcaption><span>${label}</span><span class="controls">
+    <figcaption>${home?'<span>Interior</span>':''}<span class="controls">
     <button type="button" aria-label="Imaginea anterioară, ${label}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
     <button type="button" aria-label="Imaginea următoare, ${label}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
     </span></figcaption>`;
@@ -353,7 +354,7 @@ function bedroom(parent){
   ready=true;
   schedule();
  }
- const target=cards[0].view;
+ const target=home?cards[0].view:host;
  document.addEventListener('visibilitychange',schedule);
  if('IntersectionObserver' in window){
   const preload=new IntersectionObserver(([entry])=>{
@@ -363,7 +364,7 @@ function bedroom(parent){
   const observer=new IntersectionObserver(([entry])=>{
    visible=entry.isIntersecting&&entry.intersectionRatio>=.35;
    schedule();
-   if(!home&&visible)observer.disconnect();
+   if(played)observer.disconnect();
   },{threshold:.35});
   observer.observe(target);
  }else{visible=true;prepare()}
