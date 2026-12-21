@@ -270,6 +270,38 @@ function slot(parent,file,label,alt){
   galleryLoader.observe(img);
  }else previewImage(img,file);
 }
+function bedroom(parent){
+ const figure=document.createElement('figure');
+ figure.className='bedroom';
+ figure.innerHTML='<button type="button" class="room-view" aria-label="Revezi transformarea dormitorului"><img loading="lazy" src="img/dormitor-gol.webp" alt="Dormitorul de 16,5 m² înainte de amenajare"><img loading="lazy" src="img/dormitor-amenajat.webp" alt="Randare a dormitorului mobilat"></button><figcaption><span>Interior</span><span class="room-state">Cameră goală</span></figcaption>';
+ parent.append(figure);
+ const view=figure.querySelector('button'),state=figure.querySelector('.room-state');
+ let visible=false,ready=false,timer;
+ function start(){
+  clearTimeout(timer);
+  view.classList.remove('furnished');
+  state.textContent='Cameră goală';
+  if(!visible||!ready||document.hidden)return;
+  timer=setTimeout(()=>{
+   view.classList.add('furnished');
+   state.textContent='Simulare de amenajare';
+  },2400);
+ }
+ view.onclick=start;
+ document.addEventListener('visibilitychange',start);
+ if('IntersectionObserver' in window){
+  const observer=new IntersectionObserver(([entry])=>{
+   if(entry.isIntersecting)view.lastElementChild.loading='eager';
+   visible=entry.isIntersecting&&entry.intersectionRatio>=.4;
+   start();
+  },{threshold:.4});
+  observer.observe(view);
+ }else {visible=true;view.lastElementChild.loading='eager'}
+ Promise.all(Array.from(view.querySelectorAll('img'),img=>new Promise((resolve,reject)=>{
+  if(img.complete&&img.naturalWidth)resolve();
+  else {img.onload=resolve;img.onerror=reject}
+ }).then(()=>img.decode?img.decode().catch(()=>{}):null))).then(()=>{ready=true;start()}).catch(()=>{state.textContent='Cameră goală'});
+}
 const panels=all('.panel'), tabs=all('.switch button');
 panels.forEach((p,i)=>{
  const box=p.querySelector('.photos'),name=tabs[i].textContent;
@@ -280,7 +312,7 @@ panels.forEach((p,i)=>{
 if(tabs.length){
  const sections=tabs.map((b,i)=>{
   if(panels.length)return panels[i];
-  const key=["finisaje","fundatie","structura","acoperis"][i];
+  const key=["finisaje","dormitor","fundatie","structura","acoperis"][i];
   const section=document.createElement('section');
   section.className='stage';
   const heading=document.createElement('h2');
@@ -289,6 +321,7 @@ if(tabs.length){
   grid.className='grid photos';
   section.append(heading,grid);
   $('main').append(section);
+  if(key==='dormitor'){grid.remove();bedroom(section);return section}
   let next=0;
   imagini[key].forEach((f,j)=>slot(grid,f,b.textContent+' '+(f?j+1:++next),b.textContent+' — imaginea '+(j+1)));
   return section;
@@ -635,9 +668,10 @@ if(hero){
   $(selector).append(figure);
  }
  for(const [key,name] of [
-  ['finisaje','Finisaje'],['fundatie','Fundație'],
+  ['finisaje','Finisaje'],['dormitor','Interior'],['fundatie','Fundație'],
   ['structura','Structură'],['acoperis','Acoperiș']
  ]){
+  if(key==='dormitor'){bedroom($('.stages'));continue}
   const files=imagini[key].filter(Boolean);
   const figure=document.createElement('figure');
   figure.innerHTML='<button class="photo"></button><figcaption><span></span><div class="controls"><button aria-label="Imaginea anterioară"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><button aria-label="Imaginea următoare"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div></figcaption>';

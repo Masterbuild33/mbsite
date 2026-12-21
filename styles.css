@@ -511,3 +511,25 @@ dialog .close{z-index:2} dialog:has(img[src$="etapa-44.webp"]) .close{right:7%}
  .hero .hero-view,.hero .controls{height:clamp(56.25vw,calc(100svh - var(--reserved,100svh)),78vw);aspect-ratio:auto}
  .hero .hero-view .heroPic{height:100%;object-fit:cover;object-position:center}
 }
+
+@media(min-width:981px){
+ .preview .stages{grid-template-columns:repeat(5,minmax(0,1fr))}
+ .stages figcaption{font-size:clamp(18px,1.52vw,28px);flex-wrap:wrap;gap:6px}
+ .stages .controls{gap:3px}
+ .stages .controls button{width:32px;height:32px}
+}
+.stage .bedroom{width:min(100%,54svh,560px);margin:0 auto}
+.bedroom .room-view{display:block;width:100%;aspect-ratio:4/5;position:relative;overflow:hidden;padding:0;background:#eee8dd;cursor:pointer}
+.bedroom .room-view img,.bedroom .room-view:hover img{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top;transform:none;transition:none}
+.bedroom .room-view img+img{clip-path:inset(0 100% 0 0)}
+.bedroom .room-view.furnished img+img{clip-path:inset(0);transition:clip-path 1.2s cubic-bezier(.45,0,.2,1)}
+.stages .bedroom figcaption{flex-wrap:wrap;gap:4px 8px}
+.room-state{font:500 13px/1.4 Arial,sans-serif;color:var(--green)}
+.stage .bedroom figcaption{text-align:center;margin-top:8px}
+.stage .bedroom figcaption span:first-child{display:none}
+@media(max-width:980px){
+ .tabs.switch:has(button:nth-child(5)){grid-template-columns:repeat(6,1fr)}
+ .switch:has(button:nth-child(5)) button{grid-column:span 2;font-size:14px}
+ .switch:has(button:nth-child(5)) button:nth-child(n+4){grid-column:span 3}
+}
+@media(prefers-reduced-motion:reduce){.bedroom .room-view.furnished img+img{transition:none}}
