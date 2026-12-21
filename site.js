@@ -304,7 +304,7 @@ async function loadMap(){
   });
  }
  try{
-  await Promise.all([styled,script('vendor/leaflet.js'),script('harta.js?v=21')]);
+  await Promise.all([styled,script('vendor/leaflet.js'),script('harta.js?v=36')]);
   initMap();
  }catch{ $('#status').textContent='Harta nu s-a încărcat. Reîncarcă pagina pentru a încerca din nou.' }
 }
@@ -431,6 +431,8 @@ function initMap(){
   food:'M4 3v6q0 4 6 1V3M7 3v18M19 21V3Q14 5 14 13h5',
   cupcake:'M6 13h12l-2 8H8zM6 13C1 11 4 6 8 7Q8 3 12 2q-1 4 4 5c4-1 7 4 2 6',
   cafea:'M3 9h14v5a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6zM17 10h2a3 3 0 0 1-2 6M7 3v3m5-3v3',
+  pharmacy:'M9 3h6v6h6v6h-6v6H9v-6H3V9h6Z',
+  pet:'M6 17c0-3 4-7 6-7s6 4 6 7c0 5-4 2-6 2s-6 3-6-2ZM4 9a1.5 2 0 1 0 .1 0M9 3a1.5 2 0 1 0 .1 0M15 3a1.5 2 0 1 0 .1 0M20 9a1.5 2 0 1 0 .1 0',
   flower:'M12 5C8-2 2 6 7 9c-7 3 1 10 5 4 4 6 12-1 5-4 5-3-1-11-5-4ZM12 13v9m0-2 6-3M12 9h.1'
  };
  const symbol=k=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+shapes[k]+'"/></svg>';
@@ -445,7 +447,7 @@ function initMap(){
  const group=L.layerGroup().addTo(map);
  const filters=$('#filters');
  if(filters){
-  const labels={all:'Toate',casa:'Vilă',bus:'Autobuz',bench:'Parc',shop:'Shopping',cart:'Supermarket',gym:'Fitness',food:'Restaurant',cupcake:'Patiserie',cafea:'Cafenea',flower:'Florărie'};
+  const labels={all:'Toate',casa:'Vilă',bus:'Autobuz',bench:'Parc',shop:'Shopping',cart:'Supermarket',gym:'Fitness',food:'Restaurant',cupcake:'Patiserie',cafea:'Cafenea',flower:'Florărie',pharmacy:'Farmacie',pet:'Animale'};
   const list=document.createElement('details');
   list.className='places';
   $('#map').after(list);
@@ -468,7 +470,19 @@ function initMap(){
    const rows=document.createElement('div');list.append(rows);
    points.forEach((p,i)=>{
     const key=Object.keys(shapes).find(k=>locations[k].includes(p));
-    const place=marker(p.coords,labels[key]+' — '+p.text,key).addTo(group);
+    const info=document.createElement('div');
+    const title=document.createElement('strong');
+    title.textContent=p.text;
+    const link=document.createElement('a');
+    link.href=p.source;
+    link.style.cssText='visibility:visible;color:#243d35;display:inline-block;padding:6px 0;font-weight:600;text-decoration:underline';
+    link.target='_blank';
+    link.rel='noopener noreferrer';
+    link.textContent='Vezi sursa';
+    const meters=Math.round(map.distance(punctVila,p.coords)/10)*10;
+    const br=()=>document.createElement('br');
+    info.append(title,br(),p.address,br(),'Aprox. '+meters+' m în linie dreaptă de la vilă',br(),link);
+    const place=marker(p.coords,labels[key]+' — '+p.text,key).setPopupContent(info).addTo(group);
 
     const row=document.createElement('button');
     row.innerHTML=symbol(key);row.append(p.text);
