@@ -636,7 +636,7 @@ if(hero){
   'Teren de 310 m² și terasă de 16 m².',
   'Living și loc de luat masa de 28,6 m², cu acces la terasă.',
   'Trei dormitoare, două băi, dressing și balcon de 6,6 m².',
-  'Spațiu deschis, cu acces pe scara interioară.'
+  'Spațiu deschis de 69,5 m², cu acces pe scara interioară.'
  ][i],i));
 }
 
