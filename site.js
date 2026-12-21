@@ -273,20 +273,29 @@ function slot(parent,file,label,alt){
 function bedroom(parent){
  const figure=document.createElement('figure');
  figure.className='bedroom';
- figure.innerHTML='<button type="button" class="room-view" aria-label="Revezi transformarea dormitorului"><img loading="lazy" src="img/dormitor-gol.webp" alt="Dormitorul de 16,5 m² înainte de amenajare"><img loading="lazy" src="img/dormitor-amenajat.webp" alt="Randare a dormitorului mobilat"></button><figcaption><span>Interior</span><span class="room-state">Cameră goală</span></figcaption>';
+ figure.innerHTML='<button type="button" class="room-view" aria-label="Revezi transformarea dormitorului"><img loading="lazy" src="img/dormitor-gol.webp" alt="Dormitorul de 16,5 m² înainte de amenajare"><img loading="lazy" src="img/dormitor-amenajat.webp" alt="Randare a dormitorului mobilat"></button><figcaption><span>Interior</span><span class="controls"><button type="button" aria-label="Imaginea anterioară"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><button type="button" aria-label="Imaginea următoare"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></span><span class="room-state">Cameră goală</span></figcaption>';
  parent.append(figure);
  const view=figure.querySelector('button'),state=figure.querySelector('.room-state');
  let visible=false,ready=false,timer;
  function start(){
   clearTimeout(timer);
-  view.classList.remove('furnished');
+  view.classList.remove('manual','furnished');
   state.textContent='Cameră goală';
   if(!visible||!ready||document.hidden)return;
   timer=setTimeout(()=>{
    view.classList.add('furnished');
    state.textContent='Simulare de amenajare';
-  },2400);
+  },1200);
  }
+ const arrows=figure.querySelectorAll('.controls button');
+ arrows.forEach(button=>{
+  button.disabled=true;
+  button.onclick=()=>{
+   clearTimeout(timer);
+   view.classList.add('manual');
+   state.textContent=view.classList.toggle('furnished')?'Simulare de amenajare':'Cameră goală';
+  };
+ });
  view.onclick=start;
  document.addEventListener('visibilitychange',start);
  if('IntersectionObserver' in window){
@@ -300,7 +309,7 @@ function bedroom(parent){
  Promise.all(Array.from(view.querySelectorAll('img'),img=>new Promise((resolve,reject)=>{
   if(img.complete&&img.naturalWidth)resolve();
   else {img.onload=resolve;img.onerror=reject}
- }).then(()=>img.decode?img.decode().catch(()=>{}):null))).then(()=>{ready=true;start()}).catch(()=>{state.textContent='Cameră goală'});
+ }).then(()=>img.decode?img.decode().catch(()=>{}):null))).then(()=>{ready=true;arrows.forEach(button=>button.disabled=false);start()}).catch(()=>{state.textContent='Cameră goală'});
 }
 const panels=all('.panel'), tabs=all('.switch button');
 panels.forEach((p,i)=>{

@@ -533,3 +533,10 @@ dialog .close{z-index:2} dialog:has(img[src$="etapa-44.webp"]) .close{right:7%}
  .switch:has(button:nth-child(5)) button:nth-child(n+4){grid-column:span 3}
 }
 @media(prefers-reduced-motion:reduce){.bedroom .room-view.furnished img+img{transition:none}}
+
+.stages .bedroom .room-state{flex-basis:100%}
+.stage .bedroom figcaption{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.stage .bedroom .controls{order:1;gap:6px;color:var(--green)}
+.stage .bedroom .controls button{width:42px;height:42px;border-color:#ad9e89;padding:0}
+.stage .bedroom .controls button:hover{background:var(--green);color:white}
+@media(prefers-reduced-motion:no-preference){.bedroom .room-view.manual img+img{transition:clip-path .35s ease}}
