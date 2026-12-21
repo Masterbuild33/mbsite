@@ -496,3 +496,11 @@ dialog .close{z-index:2} dialog:has(img[src$="etapa-44.webp"]) .close{right:7%}
 .hero-offer>span{font:clamp(24px,2.1vw,36px)/1.2 Georgia,serif;color:#f2d293;white-space:nowrap}
 .hero-offer span span{font:500 .6em Arial,sans-serif;letter-spacing:.04em}
 @media(max-width:480px){.hero-offer{margin-bottom:7px}.hero .copy h1{margin-bottom:6px}}
+
+@media(max-width:760px){
+ .hero .copy{text-align:center}
+ .hero .copy>small{display:none}
+ .hero .copy h1{font-size:clamp(25px,7.6vw,36px);line-height:1.08;margin:0 0 6px}
+ .hero-offer{margin:0}
+ .hero-offer>span{font-size:clamp(18px,4.9vw,21px)}
+}
