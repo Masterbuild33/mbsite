@@ -285,7 +285,7 @@ function bedroom(parent){
   timer=setTimeout(()=>{
    view.classList.add('furnished');
    state.textContent='Simulare de amenajare';
-  },1200);
+  },800);
  }
  const arrows=figure.querySelectorAll('.controls button');
  arrows.forEach(button=>{
