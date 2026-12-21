@@ -459,6 +459,20 @@ function initMap(){
  const house=marker(punctVila,address).addTo(map);
  house.bindTooltip('Acasă',{permanent:true,direction:'bottom',offset:[0,4],className:'houseLabel'});
  const group=L.layerGroup().addTo(map);
+ // Extend the hit area into empty map space without stacking oversized icons.
+ map.on('click',e=>{
+  let closest=null;
+  let radius=touch||e.originalEvent?.pointerType==='touch'?24:18;
+  function consider(pin){
+   const center=map.latLngToContainerPoint(pin.getLatLng());
+   if(pin===house)center.y-=17;
+   const distance=center.distanceTo(e.containerPoint);
+   if(distance<=radius){closest=pin;radius=distance}
+  }
+  consider(house);
+  group.eachLayer(consider);
+  if(closest)closest.openPopup();
+ });
  const filters=$('#filters');
  if(filters){
   const labels={all:'Toate',casa:'Vilă',bus:'Autobuz',bench:'Parc',shop:'Shopping',cart:'Supermarket',gym:'Fitness',food:'Restaurant',cupcake:'Patiserie',cafea:'Cafenea',flower:'Florărie',pharmacy:'Farmacie',pet:'Animale'};
