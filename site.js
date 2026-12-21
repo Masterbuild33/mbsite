@@ -308,6 +308,52 @@ async function loadMap(){
   initMap();
  }catch{ $('#status').textContent='Harta nu s-a încărcat. Reîncarcă pagina pentru a încerca din nou.' }
 }
+async function sharpenMap(map,raster){
+ if(limited||!window.WebGL2RenderingContext)return;
+ const script=src=>new Promise((resolve,reject)=>{
+  const el=document.createElement('script');el.src=src;el.onload=resolve;el.onerror=reject;document.head.append(el);
+ });
+ const base=(id,type,layer,paint,extra={})=>({id,type,source:'osm','source-layer':layer,paint,...extra});
+ const fill=(id,color,extra)=>base(id,'fill',id,{'fill-color':color},extra);
+ const major=['match',['get','class'],['motorway','primary','trunk','secondary'],true,false];
+ const line=(id,color,width)=>base(id,'line','transportation',{'line-color':color,
+  'line-width':['interpolate',['linear'],['zoom'],10,0.6,13,['case',major,width+4,width+1],16,['case',major,width+13,width+6],19,width+32]},
+  {filter:['!in','class','rail','transit','ferry','path','track'],layout:{'line-join':'round','line-cap':'round'}});
+ const text=(id,layer,layout,extra)=>base(id,'symbol',layer,{'text-color':'#263f36','text-halo-color':'#fffaf0','text-halo-width':1.6},
+  {layout:{'text-field':['get','name'],'text-font':['Noto Sans Regular'],...layout},...extra});
+ const style={version:8,glyphs:'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',sources:{osm:{type:'vector',url:'https://tiles.openfreemap.org/planet'}},layers:[
+  {id:'paper',type:'background',paint:{'background-color':'#f3ede1'}},
+  fill('landuse','#eae2d4'),fill('landcover','#bad0b8'),fill('park','#9cbea2'),fill('water','#9fc6c3'),
+  fill('building','#d6c3a9',{minzoom:13,paint:{'fill-color':'#d6c3a9','fill-outline-color':'#c3ab8d'}}),
+  line('edges','#d7c8ac',2),line('roads',['case',major,'#ecc582','#fffdf7'],0),
+  text('districts','place',{'text-size':15,'text-font':['Noto Sans Bold']},{filter:['in','class','town','suburb','neighbourhood','quarter','village'],maxzoom:16}),
+  text('street','transportation_name',{'symbol-placement':'line','symbol-spacing':320,'text-size':['interpolate',['linear'],['zoom'],11,12,16,15]},{minzoom:10})
+ ]};
+ let vector;
+ try{
+  await script('vendor/maplibre-gl.js');
+  await script('vendor/leaflet-maplibre-gl.js');
+  vector=L.maplibreGL({style,pixelRatio:Math.min(devicePixelRatio,2.5),padding:.12}).addTo(map);
+  const el=vector.getContainer();
+  el.style.opacity='0';
+  const gl=vector.getMaplibreMap();
+  const fallback=()=>{
+   if(!map.hasLayer(vector))return;
+   if(!map.hasLayer(raster))raster.addTo(map);
+   map.removeLayer(vector);
+  };
+  const timeout=setTimeout(fallback,17000);
+  gl.once('load',()=>{
+   clearTimeout(timeout);
+   if(!gl.isSourceLoaded('osm'))return fallback();
+   el.style.opacity='1';
+   map.removeLayer(raster);
+   $('#status').textContent='';
+  });
+  gl.on('webglcontextlost',fallback);
+  gl.on('error',e=>{if(!e.tile)fallback()});
+ }catch{if(vector&&map.hasLayer(vector))map.removeLayer(vector)}
+}
 function initMap(){
  if(!window.L||typeof fundal==='undefined')return;
  const touch=matchMedia('(pointer:coarse)').matches;
@@ -324,20 +370,23 @@ function initMap(){
  map.scrollWheelZoom.enable();
  map.attributionControl.setPrefix(false);
  // Recolor each downloaded tile once, outside the pan and zoom handlers.
+ // Preserve antialiasing: interpolate the tint instead of classifying edge pixels.
  const colors=new Map();
+ const ramp=(x,a,b)=>Math.max(0,Math.min(1,(x-a)/(b-a)));
  function tone(r,g,b){
   const key=(r<<16)|(g<<8)|b;
   if(colors.has(key))return colors.get(key);
   const y=(r*3+g*6+b)/10;
-  let rgb;
-  if(y<155)rgb=[y*.76,y*.9+13,y*.82+10];
-  else if(g>r+6&&g>b+4)rgb=[y-91,y-48,y-78]; // sage
-  else if(b>r+15&&b>g+3)rgb=[y-85,y-37,y-40]; // water
-  else if(r>b+35&&r>g+5)rgb=[227,181,101]; // major roads
-  else if(y>=251)rgb=[255,252,239];
-  else if(r>=g+4&&g>=b&&y<227)rgb=[y-4,y-24,y-47]; // warm stone
-  else if(y>225)rgb=[y+3,y-4,y-19];
-  else rgb=[y-19,y-22,y-34];
+  const light=ramp(y,0,245),paper=ramp(y,215,255);
+  const park=ramp(g-Math.max(r,b),2,35);
+  const water=ramp(b-r,5,45)*ramp(b-g,0,13);
+  const road=ramp(r-b,32,118)*ramp(r-g,2,30);
+  const stone=ramp(r-g,1,16)*(1-road);
+  const rgb=[
+   y+light*(5-park*73-water*64+stone*5+road*14),
+   y+light*(1-park*31-water*19-stone*10-road*22),
+   y+light*(-10+paper*9-park*54-water*6-stone*24-road*93)
+  ];
   if(colors.size<4096)colors.set(key,rgb);
   return rgb;
  }
@@ -368,6 +417,8 @@ function initMap(){
  const layer=new LatinTiles({attribution:fundal.credit,maxZoom:19,updateWhenIdle:touch,keepBuffer:touch?1:2}).addTo(map);
  layer.on('tileerror',()=>$('#status').textContent='Harta nu s-a încărcat complet.');
 
+ map.setMinZoom(2);map.setMaxZoom(19);
+ sharpenMap(map,layer);
  const address='Strada Toamnei nr. 27A, Bragadiru';
  const homeIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 11 12 3l10 8M5 10v11h14V10M10 21v-7h4v7"/></svg>';
 

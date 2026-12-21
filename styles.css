@@ -470,3 +470,5 @@ dialog .close{z-index:2} dialog:has(img[src$="etapa-44.webp"]) .close{right:7%}
  .home>.stats li:nth-child(n+3){flex-direction:row;gap:6px;text-align:left}
  .home>.stats strong{font-size:20px}
 }
+
+#map .leaflet-tile{image-rendering:auto}
