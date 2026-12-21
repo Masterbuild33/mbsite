@@ -579,3 +579,16 @@ dialog:has(img[src$="etapa-44.webp"]) .close{right:7%}
  .build-highlights h3{margin:0;align-self:center}
  .build-highlights p{grid-column:2;max-width:none}
 }
+
+.purchase{background:#eee7db}
+.purchase .preview{display:grid;grid-template-columns:1fr 1fr;gap:7vw;border:0}
+.purchase h2{margin:0 0 20px;text-wrap:balance}
+.purchase .preview>div:first-child p{font:clamp(20px,1.65vw,28px)/1.44 Georgia,serif;color:var(--green);max-width:36ch}
+.purchase h3{margin:0 0 7px;font:normal clamp(22px,1.8vw,30px)/1.2 Georgia,serif;color:var(--green);letter-spacing:-.025em}
+.purchase p+h3{border-top:1px solid #cdbfa9;margin-top:18px;padding-top:18px}
+.purchase .action{margin-top:10px;justify-content:center;text-align:center}
+@media(max-width:800px){
+ .purchase .preview{grid-template-columns:1fr;gap:26px}
+ .purchase h2{font-size:clamp(30px,8.5vw,41px);margin-bottom:14px}
+ .purchase .action{width:100%;padding-inline:10px}
+}
