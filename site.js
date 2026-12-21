@@ -278,7 +278,7 @@ function bedroom(parent){
  const cards=[], pairs=[];
  let current=0,visible=false,ready=false,played=false,timer;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
- const emptyMs=600, revealMs=900;
+ const emptyMs=600, revealMs=1800, furnishedMs=3700;
  host.style.setProperty("--room-duration",revealMs+"ms");
  function select(index){
   current=(index+rooms.length*2)%(rooms.length*2);
@@ -289,39 +289,54 @@ function bedroom(parent){
   });
   cards[0].view.setAttribute('aria-label','Dormitor '+rooms[room][1]+' m², '+(current%2?'amenajat':'gol')+'. Imaginea următoare');
  }
+ function advance(){select(current+1);schedule()}
  function schedule(){
   clearTimeout(timer);
   if(!ready||!visible||document.hidden||played)return;
   if(home){
-   const delay=current%2?1000+(reduced.matches?0:revealMs):emptyMs;
-   timer=setTimeout(()=>{select(current+1);schedule()},delay);
+   // Fallback for browsers which skip transitionend, including reduced motion.
+   const delay=current%2?furnishedMs+(reduced.matches?0:revealMs):emptyMs;
+   timer=setTimeout(advance,delay);
   }else{
    timer=setTimeout(()=>{
     played=true;
-    pairs.forEach(pair=>pair.classList.add('furnished'));
+    pairs.forEach((pair,i)=>showRoom(pair,i,true));
    },emptyMs);
   }
+ }
+ function showRoom(pair,i,furnished){
+  pair.classList.toggle('furnished',furnished);
+  cards[i].view.setAttribute('aria-pressed',String(furnished));
  }
  function manual(i,step){
   if(home){select(current+step);schedule();return}
   if(!played){
    clearTimeout(timer);
    played=true;
-   pairs.forEach(pair=>pair.classList.add('furnished'));
-  }else pairs[i].classList.toggle('furnished');
+   pairs.forEach((pair,i)=>showRoom(pair,i,true));
+  }else showRoom(pairs[i],i,!pairs[i].classList.contains('furnished'));
  }
  rooms.forEach(([id,area],i)=>{
   if(!home||i===0){
    const figure=document.createElement('figure');
    figure.className='bedroom';
    const label=home?'Interior':'Dormitor '+area+' m²';
-   figure.innerHTML=`<button type="button" class="room-view" aria-label="Compară înainte și după, ${label}"></button>
-    <figcaption>${home?'<span>Interior</span>':''}<span class="controls">
+   figure.innerHTML=`<button type="button" class="room-view" aria-label="Compară înainte și după, ${label}"></button>`;
+   if(home)figure.insertAdjacentHTML('beforeend',`<figcaption><span>Interior</span><span class="controls">
     <button type="button" aria-label="Imaginea anterioară, ${label}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
     <button type="button" aria-label="Imaginea următoare, ${label}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
-    </span></figcaption>`;
+    </span></figcaption>`);
    host.append(figure);
    const view=figure.querySelector('.room-view');
+   if(!home){
+    view.innerHTML=`<svg class="compare-icon" aria-hidden="true" viewBox="0 0 24 24">
+     <rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 2v20"/>
+     <rect class="half" x="6" y="8" width="5" height="8" fill="currentColor" stroke="none"/>
+    </svg>`;
+    view.setAttribute('aria-label',label+' — afișează amenajarea');
+    view.setAttribute('aria-pressed','false');
+    view.title='Compară înainte și după';
+   }
    cards.push({figure,view});
    figure.querySelectorAll('button').forEach((btn,k)=>{
     btn.disabled=true;
@@ -335,7 +350,16 @@ function bedroom(parent){
   cards[home?0:i].view.append(pair);
   pairs.push(pair);
  });
- if(home)select(0);
+ if(home){
+  select(0);
+  cards[0].view.addEventListener('transitionend',event=>{
+   if(!visible||document.hidden||current%2===0)return;
+   const active=pairs[Math.floor(current/2)];
+   if(event.target!==active.querySelector('.room-reveal')||event.propertyName!=='transform')return;
+   clearTimeout(timer);
+   timer=setTimeout(advance,furnishedMs);
+  });
+ }
  async function prepare(){
   const imgs=pairs.flatMap(pair=>Array.from(pair.querySelectorAll('img')));
   await Promise.all(imgs.map(async img=>{

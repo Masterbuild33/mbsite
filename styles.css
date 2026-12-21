@@ -545,17 +545,15 @@ dialog:has(img[src$="etapa-44.webp"]) .close{right:7%}
 }
 
 .interiors .bedroom{position:relative;margin:0;min-width:0}
-.interiors figcaption{position:absolute;inset:0;display:grid;align-items:center;pointer-events:none}
-.interiors .controls{justify-content:space-between;color:white;gap:0}
-.interiors .controls button{
- pointer-events:auto;width:44px;height:44px;padding:0;border:0;
- background:radial-gradient(circle,#132a23b8 0%,#132a238c 46%,transparent 49%);
+.interiors .compare-icon{
+ position:absolute;right:9px;bottom:9px;z-index:1;pointer-events:none;
+ width:23px;height:23px;padding:3px;border-radius:6px;
+ color:white;background:#142b25a6;transition:background .2s;
 }
-.interiors .controls button:hover,.interiors .controls button:focus-visible{color:white;background:radial-gradient(circle,#243d35 0%,#243d35 49%,transparent 52%)}
-.interiors .controls svg{width:18px;height:18px;stroke-width:2}
+.interiors .room-view:is(:hover,:focus-visible) .compare-icon{background:#142b25d9}
+.interiors .room-view[aria-pressed=true] .compare-icon .half{transform:translateX(7px)}
 @media(max-width:760px){
- .interiors .controls button{background:radial-gradient(circle,#132a23b8 0%,#132a238c 39%,transparent 42%)}
- .interiors .controls svg{width:16px;height:16px}
+ .interiors .compare-icon{right:6px;bottom:6px;width:19px;height:19px;padding:2px;border-radius:5px}
 }
 .bedroom .room-pair,.bedroom .room-reveal{position:absolute;inset:0;overflow:hidden}
 .bedroom .room-pair[hidden]{display:none}
