@@ -449,3 +449,10 @@ dialog .close{z-index:2} dialog:has(img[src$="etapa-44.webp"]) .close{right:7%}
  .preview .photos figure:last-child{padding-bottom:22px;border-bottom:1px solid var(--stone)}
  .home .preview>.action{margin-top:20px;font-size:clamp(14px,4vw,16px)}
 }
+@media(max-width:760px){
+ .hero .controls{position:absolute;inset:0 0 auto;width:100%;aspect-ratio:16/9;padding:0 4px;justify-content:space-between;border:0;pointer-events:none;z-index:1}
+ .hero .controls span,.hero .controls .hero-pause,.hero .controls svg{display:none}
+ .hero .controls button{width:44px;height:44px;border:0;color:white;background:radial-gradient(circle,#10261ecd 0%,#10261e88 46%,transparent 49%);pointer-events:auto}
+ .hero .controls button::before{content:"";width:8px;height:8px;border:solid currentColor;border-width:2px 2px 0 0;transform:translateX(-2px) rotate(45deg)}
+ .hero .controls button:first-of-type::before{transform:translateX(2px) rotate(-135deg)}
+}

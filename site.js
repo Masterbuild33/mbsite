@@ -121,15 +121,18 @@ if(hero){
   });
  });
  const pause=document.createElement('button');
+ pause.className='hero-pause';
  $('.hero .controls').append(pause);
+ const phone=matchMedia('(max-width:760px)');
  let playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,timer;
  let visible=true;
  function schedule(){
   clearInterval(timer);
   pause.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+(playing?'M9 5v14M15 5v14':'M7 4v16l12-8z')+'"/></svg>';
   pause.setAttribute('aria-label',playing?'Oprește derularea':'Pornește derularea');
-  if(visible&&playing&&!document.hidden&&started)timer=setInterval(()=>{if(frame((requested+1)%pics.length).img.naturalWidth)advance(1)},3000);
+  if(visible&&(phone.matches||playing)&&!document.hidden&&started)timer=setInterval(()=>{if(frame((requested+1)%pics.length).img.naturalWidth)advance(1)},3000);
  }
+ if(phone.addEventListener)phone.addEventListener('change',schedule);else phone.addListener(schedule);
  pause.onclick=()=>{playing=!playing;schedule()};
  for(const event of ['click','touchend','keydown'])hero.addEventListener(event,schedule);
  document.addEventListener('visibilitychange',schedule);
