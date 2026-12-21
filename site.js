@@ -72,6 +72,20 @@ function warmPages(){
 
 }
 if(hero){
+ // Reserve the measured text and navigation height above the browser toolbar.
+ const mobileHero=matchMedia('(max-width:760px) and (orientation:portrait)');
+ const blocks=[$('header'),$('.hero .copy'),$('.home>.stats')];
+ function fitPhoto(){
+  if(!mobileHero.matches)return;
+  const outside=blocks[0].getBoundingClientRect().height+blocks[2].getBoundingClientRect().height;
+  hero.style.setProperty('--reserved',(outside+blocks[1].getBoundingClientRect().height)+'px');
+  hero.style.setProperty('--outside',outside+'px');
+ }
+ if('ResizeObserver' in window){
+  const observer=new ResizeObserver(fitPhoto);
+  blocks.forEach(el=>observer.observe(el,{box:'border-box'}));
+ }else window.addEventListener('resize',fitPhoto);
+ fitPhoto();
  const pics=imagini.exterior.filter(Boolean);
  const num=n=>String(n).padStart(2,'0');
  $('#total').textContent=num(pics.length);

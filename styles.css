@@ -504,3 +504,10 @@ dialog .close{z-index:2} dialog:has(img[src$="etapa-44.webp"]) .close{right:7%}
  .hero-offer{margin:0}
  .hero-offer>span{font-size:clamp(18px,4.9vw,21px)}
 }
+
+@media(max-width:760px) and (orientation:portrait){
+ .hero{min-height:calc(100svh - var(--outside,100svh))}
+ .hero .copy{margin-block:auto}
+ .hero .hero-view,.hero .controls{height:clamp(56.25vw,calc(100svh - var(--reserved,100svh)),78vw);aspect-ratio:auto}
+ .hero .hero-view .heroPic{height:100%;object-fit:cover;object-position:center}
+}
