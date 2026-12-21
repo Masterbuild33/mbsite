@@ -487,3 +487,10 @@ dialog .close{z-index:2} dialog:has(img[src$="etapa-44.webp"]) .close{right:7%}
 #map .place-card strong{font-size:13px;color:var(--green)}
 #map .place-card .leaflet-popup-tip{background:#fffdf8}
 #map .place-card strong{display:inline;margin:0}
+
+.hero-links{display:flex;align-items:center;gap:14px}
+.hero .hero-links .action{width:auto;flex:none}
+.hero-down{display:grid;place-items:center;width:44px;height:44px;border:1px solid #e8c27d99;border-radius:50%;color:#f2d293;transition:background .2s,color .2s}
+.hero-down svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.hero-down:hover,.hero-down:focus-visible{background:#e8c27d;color:var(--green)}
+#evolutie{scroll-margin-top:16px}
