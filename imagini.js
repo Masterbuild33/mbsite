@@ -5,6 +5,7 @@ const imagini = {
     "etapa-1.webp",
     "etapa-11.webp",
     "etapa-111.webp",
+    "fundatie-ansamblu.webp",
     "etapa-1111.webp",
     "etapa-11111.webp",
     "etapa-111111.webp"
