@@ -271,46 +271,102 @@ function slot(parent,file,label,alt){
  }else previewImage(img,file);
 }
 function bedroom(parent){
- const figure=document.createElement('figure');
- figure.className='bedroom';
- figure.innerHTML='<button type="button" class="room-view" aria-label="Revezi transformarea dormitorului"><img loading="lazy" src="img/dormitor-gol.webp" alt="Dormitorul de 16,5 m² înainte de amenajare"><span class="room-reveal"><img loading="lazy" src="img/dormitor-amenajat.webp?v=53" alt="Randare a dormitorului mobilat"></span></button><figcaption><span>Interior</span><span class="controls"><button type="button" aria-label="Imaginea anterioară"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><button type="button" aria-label="Imaginea următoare"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></span></figcaption>';
- parent.append(figure);
- const view=figure.querySelector('button');
- let visible=false,ready=false,timer;
- function start(){
-  clearTimeout(timer);
-  view.classList.remove('manual','furnished');
-  if(!visible||!ready||document.hidden)return;
-  timer=setTimeout(()=>{
-   view.classList.add('furnished');
-  },600);
+ const home=parent.classList.contains('stages');
+ const rooms=[['16','16,5'],['15','15,9'],['13','13,5']];
+ const host=home?parent:document.createElement('div');
+ if(!home){host.className='interiors';parent.append(host)}
+ const cards=[], pairs=[];
+ let current=0,visible=false,ready=false,played=false,timer;
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ const revealMs=450;
+ function select(index){
+  current=(index+rooms.length*2)%(rooms.length*2);
+  const room=Math.floor(current/2);
+  pairs.forEach((pair,i)=>{
+   pair.hidden=i!==room;
+   pair.classList.toggle('furnished',i===room&&current%2===1);
+  });
+  cards[0].view.setAttribute('aria-label','Dormitor '+rooms[room][1]+' m², '+(current%2?'amenajat':'gol')+'. Imaginea următoare');
  }
- const arrows=figure.querySelectorAll('.controls button');
- arrows.forEach(button=>{
-  button.disabled=true;
-  button.onclick=()=>{
+ function schedule(){
+  clearTimeout(timer);
+  if(!ready||!visible||document.hidden||played)return;
+  if(home){
+   const delay=current%2?1000+(reduced.matches?0:revealMs):450;
+   timer=setTimeout(()=>{select(current+1);schedule()},delay);
+  }else{
+   timer=setTimeout(()=>{
+    played=true;
+    pairs.forEach(pair=>pair.classList.add('furnished'));
+   },450);
+  }
+ }
+ function manual(i,step){
+  if(home){select(current+step);schedule();return}
+  if(!played){
    clearTimeout(timer);
-   view.classList.add('manual');
-   view.classList.toggle('furnished');
-  };
+   played=true;
+   pairs.forEach(pair=>pair.classList.add('furnished'));
+  }else pairs[i].classList.toggle('furnished');
+ }
+ rooms.forEach(([id,area],i)=>{
+  if(!home||i===0){
+   const figure=document.createElement('figure');
+   figure.className='bedroom';
+   const label=home?'Interior':'Dormitor '+area+' m²';
+   figure.innerHTML=`<button type="button" class="room-view" aria-label="Compară înainte și după, ${label}"></button>
+    <figcaption><span>${label}</span><span class="controls">
+    <button type="button" aria-label="Imaginea anterioară, ${label}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    <button type="button" aria-label="Imaginea următoare, ${label}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    </span></figcaption>`;
+   host.append(figure);
+   const view=figure.querySelector('.room-view');
+   cards.push({figure,view});
+   figure.querySelectorAll('button').forEach((btn,k)=>{
+    btn.disabled=true;
+    btn.onclick=()=>manual(i,k===1?-1:1);
+   });
+  }
+  const pair=document.createElement('span');
+  pair.className='room-pair';
+  pair.hidden=home&&i>0;
+  pair.innerHTML=`<img data-src="img/interior-${id}-gol.webp" alt="Dormitor ${area} m² înainte de amenajare"><span class="room-reveal"><img data-src="img/interior-${id}-amenajat.webp" alt="Randare dormitor ${area} m²"></span>`;
+  cards[home?0:i].view.append(pair);
+  pairs.push(pair);
  });
- view.onclick=start;
- document.addEventListener('visibilitychange',start);
+ if(home)select(0);
+ async function prepare(){
+  const imgs=pairs.flatMap(pair=>Array.from(pair.querySelectorAll('img')));
+  await Promise.all(imgs.map(async img=>{
+   await new Promise(resolve=>{
+    img.onload=img.onerror=resolve;
+    img.src=img.dataset.src;
+   });
+   if(img.decode)await img.decode().catch(()=>{});
+  }));
+  pairs.forEach(pair=>{
+   const [before,after]=pair.querySelectorAll('img');
+   if(!after.naturalWidth)after.src=before.src;
+   if(!before.naturalWidth)before.src=after.src;
+  });
+  cards.forEach(({figure})=>figure.querySelectorAll('button').forEach(b=>b.disabled=false));
+  ready=true;
+  schedule();
+ }
+ const target=cards[0].view;
+ document.addEventListener('visibilitychange',schedule);
  if('IntersectionObserver' in window){
+  const preload=new IntersectionObserver(([entry])=>{
+   if(entry.isIntersecting){preload.disconnect();prepare()}
+  },{rootMargin:'850px 0px'});
+  preload.observe(target);
   const observer=new IntersectionObserver(([entry])=>{
-   if(entry.isIntersecting)view.querySelector('.room-reveal img').loading='eager';
-   const inView=entry.isIntersecting&&entry.intersectionRatio>=.4;
-   if(visible===inView)return;
-   visible=inView;
-   view.classList.toggle('room-active',visible);
-   start();
-  },{threshold:.4});
-  observer.observe(view);
- }else {visible=true;view.querySelector('.room-reveal img').loading='eager'}
- Promise.all(Array.from(view.querySelectorAll('img'),img=>new Promise((resolve,reject)=>{
-  if(img.complete&&img.naturalWidth)resolve();
-  else {img.onload=resolve;img.onerror=reject}
- }).then(()=>img.decode?img.decode().catch(()=>{}):null))).then(()=>{ready=true;arrows.forEach(button=>button.disabled=false);start()}).catch(()=>{view.disabled=true;arrows.forEach(button=>button.hidden=true)});
+   visible=entry.isIntersecting&&entry.intersectionRatio>=.35;
+   schedule();
+   if(!home&&visible)observer.disconnect();
+  },{threshold:.35});
+  observer.observe(target);
+ }else{visible=true;prepare()}
 }
 const panels=all('.panel'), tabs=all('.switch button');
 panels.forEach((p,i)=>{
