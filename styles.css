@@ -502,7 +502,7 @@ dialog .close{z-index:2} dialog:has(img[src$="etapa-44.webp"]) .close{right:7%}
 .hero-offer>span{font:clamp(21px,1.85vw,32px)/1.2 Georgia,serif;color:#f2d293;white-space:nowrap}
 .hero-offer span span{font:500 .6em Arial,sans-serif;letter-spacing:.04em}
 .hero-links .action:is(:hover,:focus-visible){transform:scale(1.05)}
-.hero-down{width:32px;height:32px;position:relative}
-.hero-down:before{content:"";position:absolute;inset:-6px}
-.hero-down svg{width:16px;height:16px}
+.hero-down{width:25px;height:25px;position:relative}
+.hero-down:before{content:"";position:absolute;inset:-10px}
+.hero-down svg{width:13px;height:13px}
 @media(max-width:480px){.hero-offer{margin-bottom:7px}.hero .copy h1{margin-bottom:6px}}
