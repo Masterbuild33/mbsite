@@ -563,3 +563,19 @@ dialog:has(img[src$="etapa-44.webp"]) .close{right:7%}
 @media(prefers-reduced-motion:no-preference){
  .bedroom .room-view :is(.room-reveal,.room-reveal img){transition:transform var(--room-duration) cubic-bezier(.45,0,.2,1)}
 }
+
+/* Materiale și finisaje */
+.build-highlights{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(22px,3vw,54px)}
+.build-highlights>div{border-top:1px solid var(--stone);padding-top:24px}
+.build-highlights svg{width:36px;height:36px;color:var(--bronze);stroke-width:1.35}
+.build-highlights h3{margin:12px 0 10px;font:normal clamp(23px,2vw,34px)/1.15 Georgia,serif;letter-spacing:-.03em;color:var(--green)}
+.build-highlights p{max-width:48ch}
+#mansarda dl div:last-child{border-top:1px solid var(--stone)}
+#mansarda dl div:last-child dt{font-weight:600}
+@media(max-width:850px){
+ .build-highlights{grid-template-columns:1fr;gap:16px}
+ .build-highlights>div{display:grid;grid-template-columns:29px 1fr;gap:7px 12px;padding-top:16px}
+ .build-highlights svg{width:28px;height:28px}
+ .build-highlights h3{margin:0;align-self:center}
+ .build-highlights p{grid-column:2;max-width:none}
+}

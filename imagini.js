@@ -35,10 +35,10 @@ const imagini = {
     "etapa-4444444444.webp"
   ],
   "schite": [
-    "planuri/curte.svg?v=26",
-    "planuri/parter.svg?v=27",
+    "planuri/curte.svg?v=59",
+    "planuri/parter.svg?v=59",
     "planuri/etaj.svg?v=41",
-    "planuri/mansarda.svg?v=45"
+    "planuri/mansarda.svg?v=59"
   ],
   "interior": [
     "",

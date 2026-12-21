@@ -97,7 +97,7 @@ if(hero){
   const file=pics[i];
   const img=i===0?$('.heroPic'):new Image();
   img.className='heroPic';
-  img.alt=['Vedere dinspre stradă','Fațada laterală','Vila văzută din curte','Fațada cu balcon'][i]||'Exteriorul vilei';
+  img.alt=['Vedere dinspre stradă','Fațada laterală','Vedere din curte','Fațada cu balcon'][i]||'Exteriorul vilei';
   if(i){
    img.fetchPriority='low';
    img.sizes='(max-width:980px) 100vw, 66vw';
@@ -621,7 +621,7 @@ function initMap(){
  });
  const filters=$('#filters');
  if(filters){
-  const labels={all:'Toate',casa:'Vilă',bus:'Autobuz',bench:'Parc',shop:'Shopping',cart:'Supermarket',gym:'Fitness',food:'Restaurant',cupcake:'Patiserie',cafea:'Cafenea',flower:'Florărie',pharmacy:'Farmacie',pet:'Animale'};
+  const labels={all:'Toate',casa:'Vile',bus:'Autobuz',bench:'Parc',shop:'Shopping',cart:'Supermarket',gym:'Fitness',food:'Restaurant',cupcake:'Patiserie',cafea:'Cafenea',flower:'Florărie',pharmacy:'Farmacie',pet:'Animale'};
   const list=document.createElement('details');
   list.className='places';
   const credits=document.createElement('div');
@@ -780,10 +780,10 @@ if(hero){
   carousel(figure,files.length,show);
  }
  ['Curte','Parter','Etaj 1','Mansardă'].forEach((name,i)=>preview('.drawings',imagini.schite[i],name,[
-  'Teren de 310 m² și terasă de 16 m².',
+  'Teren de 310 m² cu loc de parcare și terasă de 16 m².',
   'Living și loc de luat masa de 28,6 m², cu acces la terasă.',
   'Trei dormitoare, două băi, dressing și balcon de 6,6 m².',
-  'Spațiu deschis de 69,5 m², cu acces pe scara interioară.'
+  '74,1 m² în total, din care 4,6 m² pentru scara interioară.'
  ][i],i));
 }
 
