@@ -16,11 +16,10 @@
 <g id="terasa" transform="translate(108 251)">
 <title>Terasă acoperită de 16 m² cu trei trepte laterale spre curte</title>
 <path d="M0 0V-82H176V0Z" fill="#eee4d3" stroke="#a28560" stroke-width="1.25"/>
-<g stroke="#977a53" stroke-width="1.15">
-<path d="M176 -59H190V-2H176Z" fill="#e1ceb1"/>
-<path d="M190 -62H204V-2H190Z" fill="#ead9c0"/>
-<path d="M204 -65H218V-2H204Z" fill="#f3e7d4"/>
-<path d="M188 -57V-4M202 -60V-4M216 -63V-4" stroke="#fff9ee" stroke-width="1.4"/>
+<g stroke="#987d57" stroke-width="1.15">
+<path d="M176 -45H238V0H176Z" fill="#f3e7d4"/>
+<path d="M176 -38H231V0H176" fill="#ecddc6"/>
+<path d="M176 -31H224V0H176" fill="#e5d3b6"/>
 </g>
 <text class="room" x="88" y="-44" font-size="21">Terasă</text>
 <text class="area" x="88" y="-20" font-size="20">16 m²</text>
