@@ -1,13 +1,25 @@
 'use strict';
 const $=s=>document.querySelector(s), all=s=>Array.from(document.querySelectorAll(s));
-const menu=$('.menu');
+const menu=$('.menu'), moreMenu=$('.nav-more');
 function toggle(open){
+ if(!open && moreMenu)moreMenu.open=false;
  menu.setAttribute('aria-expanded',String(open));
  $('#nav').classList.toggle('open',open);
  menu.textContent=open?'×':'☰';
 }
 menu.onclick=()=>toggle(!$('#nav').classList.contains('open'));
-document.addEventListener('keydown',e=>{if(e.key==='Escape')toggle(false)});
+document.addEventListener('keydown',e=>{
+ if(e.key!=='Escape')return;
+ if(moreMenu?.open){moreMenu.open=false;moreMenu.querySelector('summary').focus()}
+ else if(menu.getAttribute('aria-expanded')==='true'){toggle(false);menu.focus()}
+});
+function closeOutsideNav(e){
+ if(moreMenu?.open&&!moreMenu.contains(e.target))moreMenu.open=false;
+ if(!e.target.closest('header')&&menu.getAttribute('aria-expanded')==='true')toggle(false);
+}
+document.addEventListener('click',closeOutsideNav);
+document.addEventListener('focusin',closeOutsideNav);
+matchMedia('(max-width:1080px)').addEventListener?.('change',()=>toggle(false));
 function carousel(box,n,render){
  let index=0, start;
  const move=step=>{index=(index+step+n)%n;render(index,step)};

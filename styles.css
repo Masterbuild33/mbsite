@@ -649,3 +649,27 @@ header nav a:hover{transform:none}
  header nav.open{max-height:calc(100dvh - 60px)}
  header nav a{font-size:14px}
 }
+
+/* Meniu principal */
+.hero .copy h1{margin-top:0}
+.nav-more{position:relative}
+.nav-more summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;min-height:44px}
+.nav-more summary::-webkit-details-marker{display:none}
+.nav-more summary svg{width:15px;height:15px;color:#e3bb84}
+.nav-more[open] summary svg{transform:rotate(180deg)}
+.nav-more[open] summary,.nav-more summary:hover,.nav-more:has([aria-current]) summary{color:#efc985}
+.nav-more>div{background:#1c342d;border:1px solid #deb68155;border-radius:13px;padding:5px 18px;color:#f1e4d0}
+.nav-more a{display:flex;align-items:center;min-height:47px;border:0;padding:10px 0}
+.nav-more a+a{border-top:1px solid #dfbf8a33}
+.nav-more a:after{display:none}
+.nav-more a:hover,.nav-more a:focus-visible,.nav-more a[aria-current]{color:#efc985}
+@media(min-width:1081px){
+ header nav{font:400 15px/1.4 "Segoe UI",sans-serif;gap:clamp(28px,2.7vw,46px)}
+ .nav-more>div{position:absolute;top:calc(100% + 6px);right:-18px;min-width:241px;box-shadow:0 12px 30px #10241d40}
+}
+@media(max-width:1080px){
+ header nav.open{gap:0;align-items:stretch}
+ .nav-more{width:100%;font-size:15px;border-top:1px solid #ffffff26}
+ .nav-more summary{justify-content:space-between}
+ .nav-more>div{margin:2px 0 6px}
+}
