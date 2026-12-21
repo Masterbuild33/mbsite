@@ -283,7 +283,7 @@ function bedroom(parent){
   if(!visible||!ready||document.hidden)return;
   timer=setTimeout(()=>{
    view.classList.add('furnished');
-  },800);
+  },600);
  }
  const arrows=figure.querySelectorAll('.controls button');
  arrows.forEach(button=>{
