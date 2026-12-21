@@ -60,7 +60,7 @@ function pump(){
  }
 }
 document.addEventListener('visibilitychange',pump);
-const smallURL=file=>'img/lite/fast-'+file;
+const slideURL=file=>'img/lite/'+file;
 const idle=fn=>window.requestIdleCallback?requestIdleCallback(fn,{timeout:1500}):setTimeout(fn,300);
 function warmPages(){
  if(limited||!hero)return;
@@ -68,8 +68,8 @@ function warmPages(){
  for(const file of imagini.schite.filter(Boolean))requestImage('img/'+file,1);
  requestImage('img/lite/etapa-4444.webp',0);
  const groups=['finisaje','fundatie','structura','acoperis'].map(k=>imagini[k].filter(f=>thumbnails.has(f)));
- for(const group of groups)if(group.length)requestImage(smallURL(group[0]),2);
- for(const group of groups)for(const file of group)requestImage(smallURL(file),1);
+ for(const group of groups)if(group.length)requestImage(slideURL(group[0]),6);
+
 }
 if(hero){
  const pics=imagini.exterior.filter(Boolean);
@@ -86,7 +86,7 @@ if(hero){
   img.alt=['Vedere dinspre stradă','Fațada laterală','Vila văzută din curte','Fațada cu balcon'][i]||'Exteriorul vilei';
   if(i){
    img.fetchPriority='low';
-   img.sizes='(max-width:760px) 50vw, (max-width:980px) 100vw, 66vw';
+   img.sizes='(max-width:980px) 100vw, 66vw';
    if(/^slideshow[1-4]\.webp$/.test(file)){
     img.srcset='img/lite/'+file+' 800w, img/lite/wide-'+file+' 1600w';
     img.src='img/lite/'+file;
@@ -103,7 +103,7 @@ if(hero){
   started=true;schedule();
   await Promise.all(pics.slice(1).map((_,i)=>frame(i+1).ready));
   coverReady=true;pump();
-  setTimeout(()=>idle(warmPages),700);
+  idle(warmPages);
  });
  let requested=0;
  const advance=carousel(hero,pics.length,i=>{
@@ -140,22 +140,22 @@ if(hero){
  schedule();
 }
 
-// Short taps use cached previews. Fetch the larger version only after settling.
+// Decode before swapping slides. The lightbox requests the original immediately.
 function bufferedSlides(host,count,source,describe,selected,full=false){
- let active=0,live=true,near=full||!('IntersectionObserver' in window),timer,sequence=0;
+ let active=0,live=true,near=full||!('IntersectionObserver' in window),sequence=0;
  const wrap=i=>(i+count)%count;
  const fileAt=i=>source(i).split('/').pop();
  function prepare(i,step){
   if(limited)return;
   const dir=step<0?-1:1;
-  for(const [rank,offset] of [1,-1,2,3,-2,4,5].entries()){
+  for(const [rank,offset] of [1,-1,2].entries()){
    const file=fileAt(wrap(i+dir*offset));
-   if(thumbnails.has(file))requestImage(smallURL(file),9-rank);
+   if(thumbnails.has(file))requestImage(slideURL(file),9-rank);
   }
  }
  function show(i,step=1){
   active=i;
-  clearTimeout(timer);
+  
   if(!near||!live)return;
   const token=++sequence;
   const current=()=>live&&near&&sequence===token;
@@ -166,36 +166,44 @@ function bufferedSlides(host,count,source,describe,selected,full=false){
    host.querySelector('img').replaceWith(img);
    selected(i);
   };
-  const quality=()=>{
-   if(!current())return;
+  let finished=false;
+  if(preview){
+   const ready=requestImage(slideURL(file),step?12:10);
+   prepare(i,step);
+   if(!full){
+    ready.then(img=>{
+     if(!current())return;
+     if(img)display(img);
+     else loadOriginal();
+    });
+    return;
+   }
+   if(step)ready.then(img=>{
+    if(img&&!finished)display(img.cloneNode());
+   });
+  }
+  function loadOriginal(){
    const img=new Image();
    img.decoding='async';
-   img.fetchPriority=full?'high':'low';
+   img.fetchPriority='high';
    img.onload=async()=>{
     if(img.decode)try{await img.decode()}catch{}
+    finished=true;
     display(img);
    };
-   img.src=(full||!preview)?source(i):'img/lite/'+file;
-  };
-  if(!preview){quality();return}
-  const ready=requestImage(smallURL(file),step?12:10);
-  ready.then(img=>{
-   if(!current())return;
-   // Use a separate element in the lightbox so the source remains visible.
-   if(img&&(!full||step))display(full?img.cloneNode():img);
-   prepare(i,step);
-   if(full||!limited||!img)timer=setTimeout(quality,step?420:480);
-  });
+   img.src=source(i);
+  }
+  loadOriginal();
  }
  if(!near){
   const observer=new IntersectionObserver(([entry])=>{
    near=entry.isIntersecting;
    if(near)show(active,0);
-   else {sequence++;clearTimeout(timer)}
-  },{rootMargin:'0px'});
+   else sequence++;
+  },{rootMargin:limited?'80px':'420px'});
   observer.observe(host);
  }
- show.stop=()=>{live=false;clearTimeout(timer)};
+ show.stop=()=>{live=false};
  return show;
 }
 const modal=$('dialog');
@@ -230,7 +238,7 @@ const galleryLoader='IntersectionObserver' in window?new IntersectionObserver(en
   const file=img.dataset.file;
   if(thumbnails.has(file)){
    img.sizes='(max-width:760px) 44vw, 380px';
-   img.srcset=matchMedia('(max-width:520px)').matches ? smallURL(file)+' 1x' : 'img/lite/small-'+file+' 360w, img/lite/'+file+' 600w';
+   img.srcset='img/lite/small-'+file+' 360w, img/lite/'+file+' 600w';
   }
   previewImage(img,file);
  }
