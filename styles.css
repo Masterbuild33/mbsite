@@ -521,10 +521,7 @@ dialog .close{z-index:2} dialog:has(img[src$="etapa-44.webp"]) .close{right:7%}
 .stage .bedroom{width:min(100%,54svh,560px);margin:0 auto}
 .bedroom .room-view{display:block;width:100%;aspect-ratio:4/5;position:relative;overflow:hidden;padding:0;background:#eee8dd;cursor:pointer}
 .bedroom .room-view img,.bedroom .room-view:hover img{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top;transform:none;transition:none}
-.bedroom .room-view img+img{clip-path:inset(0 100% 0 0)}
-.bedroom .room-view.furnished img+img{clip-path:inset(0);transition:clip-path 1.2s cubic-bezier(.45,0,.2,1)}
 .stages .bedroom figcaption{flex-wrap:wrap;gap:4px 8px}
-.room-state{font:500 13px/1.4 Arial,sans-serif;color:var(--green)}
 .stage .bedroom figcaption{text-align:center;margin-top:8px}
 .stage .bedroom figcaption span:first-child{display:none}
 @media(max-width:980px){
@@ -532,11 +529,18 @@ dialog .close{z-index:2} dialog:has(img[src$="etapa-44.webp"]) .close{right:7%}
  .switch:has(button:nth-child(5)) button{grid-column:span 2;font-size:14px}
  .switch:has(button:nth-child(5)) button:nth-child(n+4){grid-column:span 3}
 }
-@media(prefers-reduced-motion:reduce){.bedroom .room-view.furnished img+img{transition:none}}
 
-.stages .bedroom .room-state{flex-basis:100%}
-.stage .bedroom figcaption{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.stage .bedroom figcaption{display:flex;align-items:center;justify-content:center;gap:8px}
 .stage .bedroom .controls{order:1;gap:6px;color:var(--green)}
 .stage .bedroom .controls button{width:42px;height:42px;border-color:#ad9e89;padding:0}
 .stage .bedroom .controls button:hover{background:var(--green);color:white}
-@media(prefers-reduced-motion:no-preference){.bedroom .room-view.manual img+img{transition:clip-path .35s ease}}
+
+/* Move the reveal edge and counter-move the image so the room stays still. */
+.bedroom .room-view .room-reveal{position:absolute;inset:0;overflow:hidden;transform:translate3d(-100%,0,0)}
+.bedroom .room-view .room-reveal img{transform:translate3d(100%,0,0)}
+.bedroom .room-view.room-active :is(.room-reveal,.room-reveal img){will-change:transform}
+.bedroom .room-view.furnished :is(.room-reveal,.room-reveal img){transform:translate3d(0,0,0)}
+@media(prefers-reduced-motion:no-preference){
+ .bedroom .room-view.furnished :is(.room-reveal,.room-reveal img){transition:transform 1.2s cubic-bezier(.45,0,.2,1)}
+ .bedroom .room-view.manual :is(.room-reveal,.room-reveal img){transition:transform .35s ease}
+}

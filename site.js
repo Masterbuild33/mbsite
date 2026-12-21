@@ -273,18 +273,16 @@ function slot(parent,file,label,alt){
 function bedroom(parent){
  const figure=document.createElement('figure');
  figure.className='bedroom';
- figure.innerHTML='<button type="button" class="room-view" aria-label="Revezi transformarea dormitorului"><img loading="lazy" src="img/dormitor-gol.webp" alt="Dormitorul de 16,5 m² înainte de amenajare"><img loading="lazy" src="img/dormitor-amenajat.webp" alt="Randare a dormitorului mobilat"></button><figcaption><span>Interior</span><span class="controls"><button type="button" aria-label="Imaginea anterioară"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><button type="button" aria-label="Imaginea următoare"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></span><span class="room-state">Cameră goală</span></figcaption>';
+ figure.innerHTML='<button type="button" class="room-view" aria-label="Revezi transformarea dormitorului"><img loading="lazy" src="img/dormitor-gol.webp" alt="Dormitorul de 16,5 m² înainte de amenajare"><span class="room-reveal"><img loading="lazy" src="img/dormitor-amenajat.webp?v=53" alt="Randare a dormitorului mobilat"></span></button><figcaption><span>Interior</span><span class="controls"><button type="button" aria-label="Imaginea anterioară"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><button type="button" aria-label="Imaginea următoare"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></span></figcaption>';
  parent.append(figure);
- const view=figure.querySelector('button'),state=figure.querySelector('.room-state');
+ const view=figure.querySelector('button');
  let visible=false,ready=false,timer;
  function start(){
   clearTimeout(timer);
   view.classList.remove('manual','furnished');
-  state.textContent='Cameră goală';
   if(!visible||!ready||document.hidden)return;
   timer=setTimeout(()=>{
    view.classList.add('furnished');
-   state.textContent='Simulare de amenajare';
   },800);
  }
  const arrows=figure.querySelectorAll('.controls button');
@@ -293,23 +291,26 @@ function bedroom(parent){
   button.onclick=()=>{
    clearTimeout(timer);
    view.classList.add('manual');
-   state.textContent=view.classList.toggle('furnished')?'Simulare de amenajare':'Cameră goală';
+   view.classList.toggle('furnished');
   };
  });
  view.onclick=start;
  document.addEventListener('visibilitychange',start);
  if('IntersectionObserver' in window){
   const observer=new IntersectionObserver(([entry])=>{
-   if(entry.isIntersecting)view.lastElementChild.loading='eager';
-   visible=entry.isIntersecting&&entry.intersectionRatio>=.4;
+   if(entry.isIntersecting)view.querySelector('.room-reveal img').loading='eager';
+   const inView=entry.isIntersecting&&entry.intersectionRatio>=.4;
+   if(visible===inView)return;
+   visible=inView;
+   view.classList.toggle('room-active',visible);
    start();
   },{threshold:.4});
   observer.observe(view);
- }else {visible=true;view.lastElementChild.loading='eager'}
+ }else {visible=true;view.querySelector('.room-reveal img').loading='eager'}
  Promise.all(Array.from(view.querySelectorAll('img'),img=>new Promise((resolve,reject)=>{
   if(img.complete&&img.naturalWidth)resolve();
   else {img.onload=resolve;img.onerror=reject}
- }).then(()=>img.decode?img.decode().catch(()=>{}):null))).then(()=>{ready=true;arrows.forEach(button=>button.disabled=false);start()}).catch(()=>{state.textContent='Cameră goală'});
+ }).then(()=>img.decode?img.decode().catch(()=>{}):null))).then(()=>{ready=true;arrows.forEach(button=>button.disabled=false);start()}).catch(()=>{view.disabled=true;arrows.forEach(button=>button.hidden=true)});
 }
 const panels=all('.panel'), tabs=all('.switch button');
 panels.forEach((p,i)=>{
