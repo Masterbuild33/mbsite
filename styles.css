@@ -491,7 +491,8 @@ dialog .close{z-index:2} dialog:has(img[src$="etapa-44.webp"]) .close{right:7%}
 #evolutie{scroll-margin-top:16px}
 
 .hero .copy h1{margin-bottom:clamp(10px,1.3vw,22px)}
-.hero-offer{transform:translateX(-5%);display:flex;justify-content:center;align-items:center;gap:clamp(12px,1.4vw,24px);flex-wrap:wrap;row-gap:2px;margin-bottom:clamp(10px,1.5vw,24px)}
+@media(min-width:981px){.hero-offer{margin-inline:-4vw -1vw}}
+.hero-offer{display:flex;justify-content:center;align-items:center;gap:clamp(12px,1.4vw,24px);flex-wrap:wrap;row-gap:2px;margin-bottom:clamp(10px,1.5vw,24px)}
 .hero-offer>span{font:clamp(24px,2.1vw,36px)/1.2 Georgia,serif;color:#f2d293;white-space:nowrap}
 .hero-offer span span{font:500 .6em Arial,sans-serif;letter-spacing:.04em}
 @media(max-width:480px){.hero-offer{margin-bottom:7px}.hero .copy h1{margin-bottom:6px}}
