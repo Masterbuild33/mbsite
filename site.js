@@ -29,7 +29,7 @@ function carousel(box,n,render){
  box.ontouchend=e=>{let dx=e.changedTouches[0].clientX-start;if(Math.abs(dx)>55)move(dx<0?1:-1)};
  move(0);return move;
 }
-const thumbnails=new Set(["fundatie-ansamblu.webp","etapa-44.webp","etapa-4.webp","etapa-444.webp","etapa-4444.webp","etapa-44444.webp","etapa-444444.webp","etapa-4444444.webp","etapa-44444444.webp","etapa-444444444.webp","etapa-4444444444.webp","etapa-1111111.webp","etapa-1.webp","etapa-11.webp","etapa-111.webp","etapa-1111.webp","etapa-11111.webp","etapa-111111.webp","etapa-22.webp","etapa-2.webp","etapa-222.webp","etapa-2222.webp","etapa-22222.webp","str14.webp","str17.webp","etapa-3.webp","etapa-33.webp"]);
+const thumbnails=new Set(["fundatie-ansamblu.webp","etapa-44.webp","etapa-4.webp","etapa-444.webp","etapa-4444.webp","etapa-44444.webp","etapa-444444.webp","etapa-4444444.webp","etapa-44444444.webp","etapa-444444444.webp","etapa-4444444444.webp","etapa-1111111.webp","etapa-1.webp","etapa-11.webp","etapa-111.webp","etapa-1111.webp","etapa-11111.webp","etapa-111111.webp","etapa-22.webp","etapa-2.webp","etapa-222.webp","etapa-2222.webp","etapa-22222.webp","str14.webp","etapa-3.webp","etapa-33.webp"]);
 function previewImage(img,file){
  img.decoding='async';img.dataset.full='img/'+file;
  if(thumbnails.has(file))img.src='img/lite/'+file;
@@ -50,7 +50,6 @@ const photoAlt={
   "etapa-2222.webp": "Armătura planșeului între pereții din cărămidă",
   "etapa-22222.webp": "Plasă de armare pregătită pentru turnarea planșeului",
   "str14.webp": "Treptele din beton și fereastra casei scării",
-  "str17.webp": "Scara interioară din beton văzută de lângă stâlp",
   "etapa-3.webp": "Straturile de izolație de sub acoperiș",
   "etapa-33.webp": "Îmbinarea izolației pe panta acoperișului",
   "etapa-44.webp": "Vedere dinspre stradă a vilelor Latin Concept",
@@ -783,26 +782,6 @@ if('IntersectionObserver' in window&&Element.prototype.animate&&!matchMedia('(pr
 }
 
 if(hero){
- function preview(selector,file,title,note,i){
-  const figure=document.createElement('figure');
-  
-  const link=document.createElement('a');
-  link.href='caracteristici.html#'+['curte','parter','etaj','mansarda'][i];
-  const plan=new Image();
-  plan.loading='lazy';plan.alt='Vezi planul pentru '+title;
-  plan.onerror=()=>{link.textContent='Vezi planul pentru '+title};
-  if(file){plan.src='img/'+file;link.append(plan)}else link.textContent=title;
-  figure.append(link);
-  const caption=document.createElement('figcaption');
-  caption.textContent=title;
-  figure.append(caption);
-  if(note){
-   const description=document.createElement('p');
-   description.textContent=note;
-   figure.append(description);
-  }
-  $(selector).append(figure);
- }
  for(const [key,name] of [
   ['finisaje','Finisaje'],['dormitor','Interior'],['fundatie','Fundație'],
   ['structura','Structură'],['acoperis','Acoperiș']
@@ -824,12 +803,7 @@ if(hero){
    j=>{btn.onclick=()=>zoom(btn,files,name,j)});
   carousel(figure,files.length,show);
  }
- ['Curte','Parter','Etaj 1','Mansardă'].forEach((name,i)=>preview('.drawings',imagini.schite[i],name,[
-  'Teren de 310 m² cu loc de parcare și terasă de 16 m².',
-  'Living și loc de luat masa de 28,6 m², cu acces la terasă.',
-  'Trei dormitoare, două băi, dressing și balcon de 6,6 m².',
-  '74,1 m².'
- ][i],i));
+
 }
 
 if(panels.length){

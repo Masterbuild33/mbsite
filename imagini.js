@@ -16,8 +16,7 @@ const imagini = {
     "etapa-222.webp",
     "etapa-2222.webp",
     "etapa-22222.webp",
-    "str14.webp",
-    "str17.webp"
+    "str14.webp"
   ],
   "acoperis": [
     "etapa-3.webp",
@@ -37,7 +36,7 @@ const imagini = {
   ],
   "schite": [
     "planuri/curte.svg?v=65",
-    "planuri/parter.svg?v=65",
+    "planuri/parter.svg?v=73",
     "planuri/etaj.svg?v=41",
     "planuri/mansarda.svg?v=69"
   ],

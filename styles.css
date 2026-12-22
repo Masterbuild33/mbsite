@@ -680,7 +680,16 @@ header nav a:hover{transform:none}
 }
 
 /* Introduceri și detalii de achiziție */
-.lead{max-width:70ch;text-wrap:pretty;line-height:1.6;margin:0 0 clamp(20px,3vw,36px);color:var(--green)}
+p.lead,.preview .drawings p{
+ font:400 clamp(14px,1vw,15px)/1.6 system-ui,sans-serif;
+ color:#566760;text-wrap:pretty;
+}
+p.lead{
+ max-width:76ch;text-wrap:balance;
+ margin:0 0 clamp(24px,2.4vw,38px);
+}
+.previewHeading:has(+ .lead),.intro:has(+ .lead) h1{margin-bottom:14px}
+.preview .drawings p{margin:0}
 .faq{padding:0 0 36px;border:0;color:var(--green)}
 .faq details{border-top:1px solid var(--stone)}
 .faq summary{padding:14px 0;cursor:pointer;font:500 1rem/1.5 "Segoe UI",sans-serif}
