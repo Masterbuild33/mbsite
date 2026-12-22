@@ -141,7 +141,7 @@ if(hero){
   if(frames[i])return frames[i];
   const file=pics[i];
   const img=i===0?$('.heroPic'):new Image();
-  img.className='heroPic';
+  img.className='heroPic';img.width=800;img.height=450;
   img.alt=photoAlt[file]||'Exteriorul vilei';
   if(i){
    img.fetchPriority='low';
