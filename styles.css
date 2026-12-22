@@ -673,3 +673,13 @@ header nav a:hover{transform:none}
  .nav-more summary{justify-content:space-between}
  .nav-more>div{margin:2px 0 6px}
 }
+
+/* Introduceri și detalii de achiziție */
+.lead{max-width:70ch;text-wrap:pretty;line-height:1.6;margin:0 0 clamp(20px,3vw,36px);color:var(--green)}
+.faq{padding:0 0 36px;border:0;color:var(--green)}
+.faq details{border-top:1px solid var(--stone)}
+.faq summary{padding:14px 0;cursor:pointer;font:500 1rem/1.5 "Segoe UI",sans-serif}
+.faq summary::marker{color:#85603c}
+.faq details details{margin-left:clamp(8px,2vw,24px)}
+.faq p{max-width:62ch;margin:0 0 18px}
+.faq a{text-decoration:underline;text-underline-offset:3px}

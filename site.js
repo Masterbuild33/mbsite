@@ -35,6 +35,39 @@ function previewImage(img,file){
  if(thumbnails.has(file))img.src='img/lite/'+file;
  else img.src=img.dataset.full;
 }
+const photoAlt={
+  "etapa-1111111.webp": "Placa fundației și barele de armătură pentru stâlpi",
+  "etapa-1.webp": "Măsurarea adâncimii săpăturii pentru fundație",
+  "etapa-11.webp": "Ruletă pentru măsurarea șanțului de fundație",
+  "etapa-111.webp": "Șanțuri săpate pe conturul fundației",
+  "fundatie-ansamblu.webp": "Vedere de ansamblu a fundației în timpul lucrărilor",
+  "etapa-1111.webp": "Armătură verticală la îmbinarea cu fundația",
+  "etapa-11111.webp": "Detaliu al barelor de oțel din fundație",
+  "etapa-111111.webp": "Montarea plăcilor de termoizolație la fundație",
+  "etapa-22.webp": "Zidăria parterului și cofrajul de lemn al planșeului",
+  "etapa-2.webp": "Vedere laterală a parterului în construcție",
+  "etapa-222.webp": "Detaliu al armăturii unui stâlp din beton armat",
+  "etapa-2222.webp": "Armătura planșeului între pereții din cărămidă",
+  "etapa-22222.webp": "Plasă de armare pregătită pentru turnarea planșeului",
+  "str14.webp": "Treptele din beton și fereastra casei scării",
+  "str17.webp": "Scara interioară din beton văzută de lângă stâlp",
+  "etapa-3.webp": "Straturile de izolație de sub acoperiș",
+  "etapa-33.webp": "Îmbinarea izolației pe panta acoperișului",
+  "etapa-44.webp": "Vedere dinspre stradă a vilelor Latin Concept",
+  "etapa-4.webp": "Fațada vilei și ferestrele de la etaj",
+  "etapa-444.webp": "Fațada principală și spațiul din fața intrării",
+  "etapa-4444.webp": "Intrarea în vila din Cartierul Latin, Bragadiru",
+  "etapa-44444.webp": "Terasa acoperită și ferestrele dinspre curte",
+  "etapa-444444.webp": "Circuitele încălzirii în pardoseală lângă scară",
+  "etapa-4444444.webp": "Țevile de încălzire în pardoseală înainte de turnarea șapei",
+  "etapa-44444444.webp": "Fereastră în panta acoperișului la mansardă",
+  "etapa-444444444.webp": "Ferestrele de la mansardă și plafonul înclinat",
+  "etapa-4444444444.webp": "Vedere de ansamblu a spațiului deschis din mansardă",
+  "slideshow2.webp": "Randare a vilei din Cartierul Latin văzute dinspre stradă",
+  "slideshow1.webp": "Randare a intrării și a fațadei laterale",
+  "slideshow3.webp": "Randare a vilei dinspre grădină",
+  "slideshow4.webp": "Randare a terasei și a balconului de la etaj"
+};
 const hero=$('.hero');
 const connection=navigator.connection||{};
 const limited=connection.saveData||/2g/.test(connection.effectiveType);
@@ -109,7 +142,7 @@ if(hero){
   const file=pics[i];
   const img=i===0?$('.heroPic'):new Image();
   img.className='heroPic';
-  img.alt=['Vedere dinspre stradă','Fațada laterală','Vedere din curte','Fațada cu balcon'][i]||'Exteriorul vilei';
+  img.alt=photoAlt[file]||'Exteriorul vilei';
   if(i){
    img.fetchPriority='low';
    img.sizes='(max-width:980px) 100vw, 66vw';
@@ -244,7 +277,7 @@ function zoom(button,files,title,index){
  if(viewer)viewer.stop();
  const at=i=>(offset+i)%count;
  const url=i=>files?'img/'+files[at(i)]:(pics[at(i)].dataset.full||pics[at(i)].src);
- const label=i=>files?title+' — '+(at(i)+1):pics[at(i)].alt;
+ const label=i=>files?(photoAlt[files[at(i)]]||title):pics[at(i)].alt;
  const initial=$('dialog img');
  const thumb=files?button.querySelector('img'):pics[offset];
  initial.src=thumb.currentSrc||thumb.src||url(0);
@@ -358,7 +391,7 @@ function bedroom(parent){
   const pair=document.createElement('span');
   pair.className='room-pair';
   pair.hidden=home&&i>0;
-  pair.innerHTML=`<img data-src="img/interior-${id}-gol.webp" alt="Dormitor ${area} m² înainte de amenajare"><span class="room-reveal"><img data-src="img/interior-${id}-amenajat.webp" alt="Randare dormitor ${area} m²"></span>`;
+  pair.innerHTML=`<img data-src="img/interior-${id}-gol.webp" alt="Dormitor ${area} m² înainte de amenajare"><span class="room-reveal"><img data-src="img/interior-${id}-amenajat.webp" alt="Randare de amenajare a dormitorului ${id==='15'?'matrimonial cu dressing și baie proprie':'cu balcon'} de ${area} m²"></span>`;
   cards[home?0:i].view.append(pair);
   pairs.push(pair);
  });
@@ -426,7 +459,7 @@ if(tabs.length){
   $('main').append(section);
   if(key==='dormitor'){grid.remove();bedroom(section);return section}
   let next=0;
-  imagini[key].forEach((f,j)=>slot(grid,f,b.textContent+' '+(f?j+1:++next),b.textContent+' — imaginea '+(j+1)));
+  imagini[key].forEach((f,j)=>slot(grid,f,b.textContent+' '+(f?j+1:++next),photoAlt[f]||b.textContent));
   return section;
  });
  const bar=$('.switch');
@@ -784,8 +817,8 @@ if(hero){
   if(!files.length){figure.textContent=name;continue}
 
 
-  const img=new Image();img.alt=name;btn.append(img);
-  const label=i=>name+' — fotografia '+(i+1)+' din '+files.length;
+  const img=new Image();img.alt=photoAlt[files[0]]||name;btn.append(img);
+  const label=i=>photoAlt[files[i]]||name;
   const show=bufferedSlides(btn,files.length,
    i=>'img/'+files[i],label,
    j=>{btn.onclick=()=>zoom(btn,files,name,j)});
@@ -802,4 +835,12 @@ if(hero){
 if(panels.length){
  const jump=()=>{const p=panels.find(x=>'#'+x.id===location.hash);if(p)tabs[panels.indexOf(p)].click()};
  window.addEventListener('load',jump);window.addEventListener('hashchange',jump);
+}
+// Pages serves extensionless URLs. Keep .html for GitHub Pages and local previews.
+if (['latinconcept.ro','www.latinconcept.ro','latinconcept.pages.dev'].includes(location.hostname)) {
+  for (const link of document.links) {
+    if (link.origin === location.origin && link.pathname.endsWith('.html')) {
+      link.pathname = link.pathname === '/index.html' ? '/' : link.pathname.slice(0,-5);
+    }
+  }
 }
