@@ -523,9 +523,14 @@ dialog:has(img[src$="etapa-44.webp"]) .close{right:7%}
 }
 
 @media(max-width:760px) and (orientation:portrait){
- .hero{min-height:calc(100svh - var(--outside,100svh))}
+ /* Reserve header, facts and copy on first paint, before ResizeObserver measures them. */
+ .hero{
+   --outside:217px;
+   --copy-padding:40px;
+   --reserved:calc(var(--outside) + var(--copy-padding) + clamp(54px,16.416vw,77.76px) + clamp(21.6px,5.88vw,25.2px));
+   min-height:calc(100svh - var(--outside))}
  .hero .copy{margin-block:auto}
- .hero .hero-view,.hero .controls{height:clamp(56.25vw,calc(100svh - var(--reserved,100svh)),78vw);aspect-ratio:auto}
+ .hero .hero-view,.hero .controls{height:clamp(56.25vw,calc(100svh - var(--reserved)),78vw);aspect-ratio:auto}
  .hero .hero-view .heroPic{height:100%;object-fit:cover;object-position:center}
 }
 
@@ -683,3 +688,7 @@ header nav a:hover{transform:none}
 .faq details details{margin-left:clamp(8px,2vw,24px)}
 .faq p{max-width:62ch;margin:0 0 18px}
 .faq a{text-decoration:underline;text-underline-offset:3px}
+
+@media(max-width:760px) and (orientation:portrait) and (max-height:720px){
+ .hero{--outside:200px;--copy-padding:28px}
+}
