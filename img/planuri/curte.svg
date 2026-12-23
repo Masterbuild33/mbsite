@@ -1,8 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="560" height="730" viewBox="0 0 560 730" role="img" aria-labelledby="name details">
-<title id="name">Curte</title><desc id="details">Teren de 310 m² cu terasă acoperită de 16 m², trepte laterale spre curte și parcare în dreapta casei</desc>
+<title id="name">Curte</title><desc id="details">Schemă orientativă a terenului de 310 m², cu alee în stânga casei, terasă acoperită de 16 m² în spate și parcare în dreapta.</desc>
 <style>text{text-anchor:middle;fill:#243e36}.room{font-family:Georgia,'Times New Roman',serif;font-weight:600}.area{font-family:'Segoe UI',Arial,sans-serif;font-weight:500;fill:#445c52;letter-spacing:.1px}.note{font-family:Arial,sans-serif;fill:#765329;letter-spacing:1.6px}</style>
-<g stroke-linejoin="round" stroke-linecap="round">
-<path d="M63 40H280V50H336V40H497V668H63Z" stroke="#77897f" stroke-width="2.4" fill="#dbe6da"/>
+<g transform="translate(12 0)" stroke-linejoin="round" stroke-linecap="round">
+<path d="M39 40H280V50H336V40H497V668H39Z" stroke="#77897f" stroke-width="2.4" fill="#dbe6da"/>
+<g id="alee" stroke="#bca889" stroke-width="1.2">
+<path d="M47 668V251H101V668Z" fill="#eee4d3"/>
+<path d="M47 292H101M47 334H101M47 376H101M47 418H101M47 460H101M47 502H101M47 544H101M47 586H101M47 628H101" opacity=".55"/>
+</g>
 <path d="M231 544H286V668H231Z" fill="#eee4d3" stroke="#ae9671"/>
 <path d="M231 558H286M231 567H286" stroke="#ae9671"/>
 <rect x="365" y="413" width="114" height="255" fill="#efe9dd" stroke="#ae9671" stroke-width="1.5"/>
@@ -25,7 +29,7 @@
 <text class="area" x="88" y="-20" font-size="20">16 m²</text>
 </g>
 <path d="M108 251H347V541H235V578H108Z" stroke="#243e36" stroke-width="5" fill="#f2e7d6"/>
-<path d="M235 251H332" stroke="#fffcf6" stroke-width="5.5"/><path d="M235 251H332" stroke="#a27948" stroke-width="1.7"/><text class="room" x="280" y="107" font-size="30">Teren</text><text class="area" x="280" y="135" font-size="22">310 m²</text>
+<path d="M235 251H332" stroke="#fffcf6" stroke-width="5.5"/><path d="M235 251H332" stroke="#a27948" stroke-width="1.7"/><text class="room" x="268" y="107" font-size="30">Teren</text><text class="area" x="268" y="135" font-size="22">310 m²</text>
 
 <text class="room" x="227" y="393" font-size="25">Amprenta casei</text><text class="area" x="227" y="425" font-size="22">7,95 × 10,90 m</text>
 <path d="M353 330H491M353 324V336M491 324V336" stroke="#77897f" stroke-width="1.5"/>
