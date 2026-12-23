@@ -379,7 +379,7 @@ footer .brand svg{width:36px}
  dialog .controls button{width:50px;height:50px}
 }
 @media(max-width:760px){
- .home #filters:empty{min-height:218px}
+
 }
 /* Contact fills the available space between navigation and footer. */
 .contact-page{min-height:100vh;min-height:100svh;display:grid;grid-template-rows:auto 1fr auto;background:var(--green)}
@@ -700,4 +700,23 @@ p.lead{
 
 @media(max-width:760px) and (orientation:portrait) and (max-height:720px){
  .hero{--outside:200px;--copy-padding:28px}
+}
+
+/* Stable image and map geometry, independent of script and network timing. */
+.stage .photos img,.preview .drawings img,.zone>div img{height:auto}
+.map-extras{min-height:90px}
+#status{margin:0;min-height:1.55em;font-size:14px}
+.next-step{margin-top:clamp(24px,3vw,44px);border-top:1px solid var(--stone);padding-top:18px}
+.onward{display:inline-flex;align-items:center;gap:12px;min-height:44px;color:var(--green);font:600 clamp(14px,1vw,16px)/1.4 "Segoe UI",sans-serif;text-decoration:none}
+.onward svg{width:20px;height:20px;flex-shrink:0;color:#976b3c;transition:transform .2s ease}
+.onward:hover svg,.onward:focus-visible svg{transform:translateX(4px)}
+.nearby-offer{display:flex;align-items:center;justify-content:space-between;gap:24px;padding-top:clamp(22px,3vw,40px)}
+.nearby-offer h2{font-size:clamp(27px,2.4vw,40px);margin:0 0 8px}
+.nearby-offer p{max-width:63ch;margin:0;font-size:15px;line-height:1.6;color:#4e605a}
+.nearby-offer .onward{flex-shrink:0}
+.buy-end{padding:0 0 36px;border:0}
+#materiale .onward{margin-top:16px}
+@media(max-width:760px){
+ .nearby-offer{align-items:flex-start;flex-direction:column;gap:8px}
+ .next-step{padding-top:16px}
 }

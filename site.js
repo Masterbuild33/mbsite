@@ -30,25 +30,20 @@ function carousel(box,n,render){
  move(0);return move;
 }
 const thumbnails=new Set(["fundatie-ansamblu.webp","etapa-44.webp","etapa-4.webp","etapa-444.webp","etapa-4444.webp","etapa-44444.webp","etapa-444444.webp","etapa-4444444.webp","etapa-44444444.webp","etapa-444444444.webp","etapa-4444444444.webp","etapa-1111111.webp","etapa-1.webp","etapa-11.webp","etapa-111.webp","etapa-1111.webp","etapa-11111.webp","etapa-111111.webp","etapa-22.webp","etapa-2.webp","etapa-222.webp","etapa-2222.webp","etapa-22222.webp","str14.webp","etapa-3.webp","etapa-33.webp"]);
-function previewImage(img,file){
- img.decoding='async';img.dataset.full='img/'+file;
- if(thumbnails.has(file))img.src='img/lite/'+file;
- else img.src=img.dataset.full;
-}
 const photoAlt={
-  "etapa-1111111.webp": "Placa fundației și barele de armătură pentru stâlpi",
+  "etapa-1111111.webp": "Fundația casei și barele de oțel pentru stâlpi",
   "etapa-1.webp": "Măsurarea adâncimii săpăturii pentru fundație",
   "etapa-11.webp": "Ruletă pentru măsurarea șanțului de fundație",
   "etapa-111.webp": "Șanțuri săpate pe conturul fundației",
   "fundatie-ansamblu.webp": "Vedere de ansamblu a fundației în timpul lucrărilor",
-  "etapa-1111.webp": "Armătură verticală la îmbinarea cu fundația",
+  "etapa-1111.webp": "Bare verticale de oțel la baza unui stâlp",
   "etapa-11111.webp": "Detaliu al barelor de oțel din fundație",
   "etapa-111111.webp": "Montarea plăcilor de termoizolație la fundație",
   "etapa-22.webp": "Zidăria parterului și cofrajul de lemn al planșeului",
   "etapa-2.webp": "Vedere laterală a parterului în construcție",
-  "etapa-222.webp": "Detaliu al armăturii unui stâlp din beton armat",
-  "etapa-2222.webp": "Armătura planșeului între pereții din cărămidă",
-  "etapa-22222.webp": "Plasă de armare pregătită pentru turnarea planșeului",
+  "etapa-222.webp": "Barele de oțel din interiorul unui stâlp",
+  "etapa-2222.webp": "Plasă de oțel între pereții din cărămidă Macoterm",
+  "etapa-22222.webp": "Pregătirea plăcii de beton dintre etaje",
   "str14.webp": "Treptele din beton și fereastra casei scării",
   "etapa-3.webp": "Straturile de izolație de sub acoperiș",
   "etapa-33.webp": "Îmbinarea izolației pe panta acoperișului",
@@ -62,7 +57,7 @@ const photoAlt={
   "etapa-44444444.webp": "Fereastră în panta acoperișului la mansardă",
   "etapa-444444444.webp": "Ferestrele de la mansardă și plafonul înclinat",
   "etapa-4444444444.webp": "Vedere de ansamblu a spațiului deschis din mansardă",
-  "slideshow2.webp": "Randare a vilei din Cartierul Latin văzute dinspre stradă",
+  "slideshow2.webp": "Randare a fațadei unei vile individuale din Cartierul Latin, Bragadiru",
   "slideshow1.webp": "Randare a intrării și a fațadei laterale",
   "slideshow3.webp": "Randare a vilei dinspre grădină",
   "slideshow4.webp": "Randare a terasei și a balconului de la etaj"
@@ -107,7 +102,7 @@ document.addEventListener('visibilitychange',pump);
 const slideURL=file=>'img/lite/'+file;
 const idle=fn=>window.requestIdleCallback?requestIdleCallback(fn,{timeout:1500}):setTimeout(fn,300);
 function warmPages(){
- if(limited||!hero)return;
+ if(limited||!hero||document.hidden)return;
  // Only lightweight previews. Originals are requested on demand.
  for(const file of imagini.schite.filter(Boolean))requestImage('img/'+file,1);
  requestImage('img/lite/etapa-4444.webp',0);
@@ -159,7 +154,8 @@ if(hero){
  $('#counter').textContent='01';
  frame(0).ready.then(async()=>{
   started=true;schedule();
-  await Promise.all(pics.slice(1).map((_,i)=>frame(i+1).ready));
+  // Prioritize the next slide without competing with the first paint.
+  for(let i=1;i<pics.length;i++)await frame(i).ready;
   coverReady=true;pump();
   idle(warmPages);
  });
@@ -288,37 +284,10 @@ function zoom(button,files,title,index){
 }
 $('.close').onclick=()=>modal.close?modal.close():modal.removeAttribute('open');
 modal.onclick=e=>{if(e.target===modal)$('.close').click()};
-const galleryLoader='IntersectionObserver' in window?new IntersectionObserver(entries=>{
- for(const entry of entries){
-  if(!entry.isIntersecting)continue;
-  const img=entry.target;
-  galleryLoader.unobserve(img);
-  const file=img.dataset.file;
-  if(thumbnails.has(file)){
-   img.sizes='(max-width:760px) 44vw, 380px';
-   img.srcset='img/lite/small-'+file+' 360w, img/lite/'+file+' 600w';
-  }
-  previewImage(img,file);
- }
-},{rootMargin:'280px'}):null;
-function slot(parent,file,label,alt){
- const empty=document.createElement('div');
- empty.className='empty';empty.textContent=label;
- if(!file){parent.append(empty);return}
- const btn=document.createElement('button'),img=new Image();
- img.loading='lazy';img.alt=alt;
- img.onerror=()=>btn.replaceWith(empty);
- btn.append(img);btn.onclick=()=>zoom(btn);parent.append(btn);
- if(galleryLoader&&parent.classList.contains('grid')){
-  img.dataset.full='img/'+file;img.dataset.file=file;
-  galleryLoader.observe(img);
- }else previewImage(img,file);
-}
 function bedroom(parent){
  const home=parent.classList.contains('stages');
  const rooms=[['16','16,5'],['15','15,9'],['13','13,5']];
- const host=home?parent:document.createElement('div');
- if(!home){host.className='grid interiors';parent.append(host)}
+ const host=home?parent:parent.querySelector('.interiors');
  const cards=[], pairs=[];
  let current=0,visible=false,ready=false,played=false,timer;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -333,7 +302,16 @@ function bedroom(parent){
   });
   cards[0].view.setAttribute('aria-label','Dormitor '+rooms[room][1]+' m², '+(current%2?'amenajat':'gol')+'. Imaginea următoare');
  }
- function advance(){select(current+1);schedule()}
+ let requested=0;
+ async function move(step){
+  requested=(requested+step+rooms.length*2)%(rooms.length*2);
+  const target=requested;
+  clearTimeout(timer);
+  await loadPair(Math.floor(target/2));
+  if(target!==requested)return;
+  select(target);schedule();
+ }
+ function advance(){move(1)}
  function schedule(){
   clearTimeout(timer);
   if(!ready||!visible||document.hidden||played)return;
@@ -353,7 +331,7 @@ function bedroom(parent){
   cards[i].view.setAttribute('aria-pressed',String(furnished));
  }
  function manual(i,step){
-  if(home){select(current+step);schedule();return}
+  if(home){move(step);return}
   if(!played){
    clearTimeout(timer);
    played=true;
@@ -361,26 +339,24 @@ function bedroom(parent){
   }else showRoom(pairs[i],i,!pairs[i].classList.contains('furnished'));
  }
  rooms.forEach(([id,area],i)=>{
-  if(!home||i===0){
+  if(!home){
+   const figure=host.children[i],view=figure.querySelector('.room-view');
+   pairs.push(view.querySelector('.room-pair'));
+   cards.push({figure,view});
+   view.onclick=()=>manual(i,1);
+   return;
+  }
+  if(i===0){
    const figure=document.createElement('figure');
    figure.className='bedroom';
-   const label=home?'Interior':'Dormitor '+area+' m²';
+   const label='Interior';
    figure.innerHTML=`<button type="button" class="room-view" aria-label="Compară înainte și după, ${label}"></button>`;
-   if(home)figure.insertAdjacentHTML('beforeend',`<figcaption><span>Interior</span><span class="controls">
+   figure.insertAdjacentHTML('beforeend',`<figcaption><span>Interior</span><span class="controls">
     <button type="button" aria-label="Imaginea anterioară, ${label}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
     <button type="button" aria-label="Imaginea următoare, ${label}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
     </span></figcaption>`);
    host.append(figure);
    const view=figure.querySelector('.room-view');
-   if(!home){
-    view.innerHTML=`<svg class="compare-icon" aria-hidden="true" viewBox="0 0 24 24">
-     <rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 2v20"/>
-     <rect class="half" x="6" y="8" width="5" height="8" fill="currentColor" stroke="none"/>
-    </svg>`;
-    view.setAttribute('aria-label',label+' — afișează amenajarea');
-    view.setAttribute('aria-pressed','false');
-    view.title='Compară înainte și după';
-   }
    cards.push({figure,view});
    figure.querySelectorAll('button').forEach((btn,k)=>{
     btn.disabled=true;
@@ -389,9 +365,9 @@ function bedroom(parent){
   }
   const pair=document.createElement('span');
   pair.className='room-pair';
-  pair.hidden=home&&i>0;
+  pair.hidden=i>0;
   pair.innerHTML=`<img data-src="img/interior-${id}-gol.webp" alt="Dormitor ${area} m² înainte de amenajare"><span class="room-reveal"><img data-src="img/interior-${id}-amenajat.webp" alt="Randare de amenajare a dormitorului ${id==='15'?'matrimonial cu dressing și baie proprie':'cu balcon'} de ${area} m²"></span>`;
-  cards[home?0:i].view.append(pair);
+  cards[0].view.append(pair);
   pairs.push(pair);
  });
  if(home){
@@ -404,23 +380,37 @@ function bedroom(parent){
    timer=setTimeout(advance,furnishedMs);
   });
  }
- async function prepare(){
-  const imgs=pairs.flatMap(pair=>Array.from(pair.querySelectorAll('img')));
-  await Promise.all(imgs.map(async img=>{
-   await new Promise(resolve=>{
-    img.onload=img.onerror=resolve;
+ const loads=[];
+ function loadPair(i){
+  if(loads[i])return loads[i];
+  const images=Array.from(pairs[i].querySelectorAll('img'));
+  loads[i]=Promise.all(images.map(async img=>{
+   img.loading='eager';
+   if(img.dataset.src){
+    const small=img.dataset.src.replace('img/interior-', 'img/lite/camera-');
+    img.width=960;img.height=1280;
+    img.sizes='(max-width:760px) 88vw, (max-width:980px) 44vw, 18vw';
+    img.srcset=small+' 540w, '+img.dataset.src+' 960w';
     img.src=img.dataset.src;
-   });
+   }
+   if(!img.complete)await new Promise(done=>{img.onload=img.onerror=done});
    if(img.decode)await img.decode().catch(()=>{});
-  }));
-  pairs.forEach(pair=>{
-   const [before,after]=pair.querySelectorAll('img');
-   if(!after.naturalWidth)after.src=before.src;
-   if(!before.naturalWidth)before.src=after.src;
+  })).then(()=>{
+   const [before,after]=images;
+   for(const [a,b] of [[before,after],[after,before]]){
+    if(!a.naturalWidth&&b.naturalWidth){a.removeAttribute('srcset');a.src=b.currentSrc}
+   }
   });
+  return loads[i];
+ }
+ async function prepare(){
+  if(home)await loadPair(0);
+  else await Promise.all(pairs.map((_,i)=>loadPair(i)));
   cards.forEach(({figure})=>figure.querySelectorAll('button').forEach(b=>b.disabled=false));
   ready=true;
   schedule();
+  // On the homepage start the reveal without waiting for the other bedrooms.
+  if(home)for(let i=1;i<pairs.length;i++)await loadPair(i);
  }
  const target=home?cards[0].view:host;
  document.addEventListener('visibilitychange',schedule);
@@ -438,34 +428,17 @@ function bedroom(parent){
  }else{visible=true;prepare()}
 }
 const panels=all('.panel'), tabs=all('.switch button');
-panels.forEach((p,i)=>{
- const box=p.querySelector('.photos'),name=tabs[i].textContent;
- slot(box,imagini.schite[i],'Aici vine schița '+(i+1),'Schiță '+name);
- if(i>0&&imagini.interior[i-1])slot(box,imagini.interior[i-1],'Aici vine fotografia pentru '+name,'Interior '+name);
-});
-
+all('.photos:not(.stages) button').forEach(btn=>{btn.onclick=()=>zoom(btn)});
+if($('.stage#interior'))bedroom($('.stage#interior'));
 if(tabs.length){
- const sections=tabs.map((b,i)=>{
-  if(panels.length)return panels[i];
-  const key=["finisaje","dormitor","fundatie","structura","acoperis"][i];
-  const section=document.createElement('section');
-  section.className='stage';
-  const heading=document.createElement('h2');
-  heading.textContent=b.textContent;
-  const grid=document.createElement('div');
-  grid.className='grid photos';
-  section.append(heading,grid);
-  $('main').append(section);
-  if(key==='dormitor'){grid.remove();bedroom(section);return section}
-  let next=0;
-  imagini[key].forEach((f,j)=>slot(grid,f,b.textContent+' '+(f?j+1:++next),photoAlt[f]||b.textContent));
-  return section;
- });
+ const sections=panels.length?panels:all('.stage');
  const bar=$('.switch');
  let last=-2;
  function sync(){
   const top=bar.offsetHeight+35;
   let active=sections.filter(s=>s.getBoundingClientRect().top<=top).length-1;
+  // The final section may be too short to reach the sticky navigation.
+  if(window.scrollY+innerHeight>=document.documentElement.scrollHeight-2)active=sections.length-1;
   if(last===active)return;
   last=active;
   tabs.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===Math.max(0,active))));
@@ -608,7 +581,13 @@ function initMap(){
  layer.on('tileerror',()=>$('#status').textContent='Harta nu s-a încărcat complet.');
 
  map.setMinZoom(2);map.setMaxZoom(19);
- sharpenMap(map,layer);
+ // Load the high-resolution map only when the visitor reaches it.
+ if('IntersectionObserver' in window){
+  const onscreen=new IntersectionObserver(([entry])=>{
+   if(entry.isIntersecting){onscreen.disconnect();idle(()=>sharpenMap(map,layer))}
+  });
+  onscreen.observe($('#map'));
+ }else sharpenMap(map,layer);
  const address='Strada Toamnei nr. 27A, Bragadiru';
  const homeIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 11 12 3l10 8M5 10v11h14V10M10 21v-7h4v7"/></svg>';
 
@@ -665,7 +644,8 @@ function initMap(){
  });
  const filters=$('#filters');
  if(filters){
-  const labels={all:'Toate',casa:'Vile',bus:'Autobuz',bench:'Parc',shop:'Shopping',cart:'Supermarket',gym:'Fitness',food:'Restaurant',cupcake:'Patiserie',cafea:'Cafenea',flower:'Florărie',pharmacy:'Farmacie',pet:'Animale'};
+  const buttons=all('#filters button');
+  const labels=Object.fromEntries(buttons.map(b=>[b.dataset.key,b.textContent]));
   const list=document.createElement('details');
   list.className='places';
   const credits=document.createElement('div');
@@ -678,7 +658,7 @@ function initMap(){
   toggle.setAttribute('aria-controls',notice.id);
   toggle.textContent='i';
   credits.append(notice,toggle);
-  $('#map').after(credits,list);
+  $('.map-extras').append(credits,list);
   function expand(open){
    notice.hidden=!open;
    toggle.setAttribute('aria-expanded',String(open));
@@ -715,7 +695,7 @@ function initMap(){
    map.closePopup();group.clearLayers();list.textContent='';list.open=false;
    list.hidden=id==='casa';
    if(list.hidden){map.setView(punctVila,16,{animate:false});return}
-   const points=id==='all'?[].concat(...Object.keys(labels).slice(2).map(k=>locations[k])):locations[id];
+   const points=id==='all'?[].concat(...buttons.slice(2).map(b=>locations[b.dataset.key])):locations[id];
    const summary=document.createElement('summary');
    summary.textContent='Locuri pe hartă ('+points.length+')';
    list.append(summary);
@@ -755,11 +735,8 @@ function initMap(){
    });
    map.fitBounds([punctVila,...points.map(p=>p.coords)],{padding:[40,55],maxZoom:16,animate:false});
   }
-  for(const [id,label] of Object.entries(labels)){
-   const b=document.createElement('button');if(shapes[id])b.innerHTML=symbol(id);b.append(label);b.dataset.key=id;
-   b.onclick=()=>show(id);filters.append(b);
-  }
-  show('all');
+  buttons.forEach(b=>{b.onclick=()=>show(b.dataset.key)});
+  show(filters.dataset.pending||'all');
   if('IntersectionObserver' in window){
    const seen=new IntersectionObserver(([entry])=>{
     if(entry.isIntersecting){seen.disconnect();startCredits()}
@@ -769,10 +746,19 @@ function initMap(){
  }
 }
 if($('#map')){
- if(hero&&'IntersectionObserver' in window){
-  const lazyMap=new IntersectionObserver(([entry])=>{if(entry.isIntersecting){lazyMap.disconnect();loadMap()}},{rootMargin:'700px'});
-  lazyMap.observe($('#map'));
- }else initMap();
+ let started=false;
+ const start=()=>{if(!started){started=true;loadMap()}};
+ // Keep the first choice even if the visitor taps before Leaflet is ready.
+ $('#filters').addEventListener('click',e=>{
+  const button=e.target.closest('button');
+  if(button){$('#filters').dataset.pending=button.dataset.key;start()}
+ });
+ if('IntersectionObserver' in window){
+  const lazyMap=new IntersectionObserver(([entry])=>{
+   if(entry.isIntersecting){lazyMap.disconnect();start()}
+  },{rootMargin:'380px 0px'});
+  lazyMap.observe($('#filters'));
+ }else start();
 }
 if('IntersectionObserver' in window&&Element.prototype.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
  const observer=new IntersectionObserver(entries=>entries.forEach(e=>{
@@ -810,11 +796,13 @@ if(panels.length){
  const jump=()=>{const p=panels.find(x=>'#'+x.id===location.hash);if(p)tabs[panels.indexOf(p)].click()};
  window.addEventListener('load',jump);window.addEventListener('hashchange',jump);
 }
-// Pages serves extensionless URLs. Keep .html for GitHub Pages and local previews.
-if (['latinconcept.ro','www.latinconcept.ro','latinconcept.pages.dev'].includes(location.hostname)) {
-  for (const link of document.links) {
-    if (link.origin === location.origin && link.pathname.endsWith('.html')) {
-      link.pathname = link.pathname === '/index.html' ? '/' : link.pathname.slice(0,-5);
-    }
+// Cloudflare serves clean URLs. Preserve the static backup and offline previews.
+if(!['latinconcept.ro','www.latinconcept.ro'].includes(location.hostname)&&!location.hostname.endsWith('.pages.dev')){
+ for(const a of document.links){
+  const href=a.getAttribute('href');
+  if(href==='./')a.setAttribute('href','index.html');
+  else if(/^(galerie|caracteristici|localizare|informatii-tehnice|achizitie|contact)(#|$)/.test(href)){
+   a.setAttribute('href',href.replace(/^[^#]+/,'$&.html'));
   }
+ }
 }

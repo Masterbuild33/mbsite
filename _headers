@@ -1,0 +1,12 @@
+/img/lite/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=86400
+/vendor/*
+  Cache-Control: public, max-age=604800
+/favicon.png
+  Cache-Control: public, max-age=86400
+/styles.css
+  Cache-Control: public, max-age=86400
+/site.js
+  Cache-Control: public, max-age=86400
+/imagini.js
+  Cache-Control: public, max-age=86400
