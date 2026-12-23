@@ -581,13 +581,14 @@ function initMap(){
  layer.on('tileerror',()=>$('#status').textContent='Harta nu s-a încărcat complet.');
 
  map.setMinZoom(2);map.setMaxZoom(19);
- // Load the high-resolution map only when the visitor reaches it.
- if('IntersectionObserver' in window){
-  const onscreen=new IntersectionObserver(([entry])=>{
-   if(entry.isIntersecting){onscreen.disconnect();idle(()=>sharpenMap(map,layer))}
-  });
-  onscreen.observe($('#map'));
- }else sharpenMap(map,layer);
+ // The tinted base map and markers work immediately. Load detailed vector
+ // rendering only for visitors exploring the map, outside the first gesture.
+ let detailed=false;
+ function explore(){
+  if(detailed)return;
+  detailed=true;
+  idle(()=>sharpenMap(map,layer));
+ }
  const address='Strada Toamnei nr. 27A, Bragadiru';
  const homeIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 11 12 3l10 8M5 10v11h14V10M10 21v-7h4v7"/></svg>';
 
@@ -620,7 +621,7 @@ function initMap(){
   _animateZoom(e){this._setPos(this._map._latLngToNewLayerPoint(this.getLatLng(),e.zoom,e.center))}
  }):L.Marker;
  function marker(point,text,key){
-  const size=key?22:34;
+  const size=key?26:34;
   const icon=L.divIcon({className:'place '+(key||'property'),html:'<span>'+(key?symbol(key):homeIcon)+'</span>',iconSize:[size,size],iconAnchor:key?[size/2,size/2]:[size/2,size],popupAnchor:[0,key?-12:-size]});
   const pin=new Pin(point,{title:text,icon,zIndexOffset:key?0:1000});
   return pin.bindPopup(text,{className:'place-card',minWidth:50,maxWidth:210});
@@ -735,8 +736,12 @@ function initMap(){
    });
    map.fitBounds([punctVila,...points.map(p=>p.coords)],{padding:[40,55],maxZoom:16,animate:false});
   }
-  buttons.forEach(b=>{b.onclick=()=>show(b.dataset.key)});
+  buttons.forEach(b=>{b.onclick=()=>{show(b.dataset.key);explore()}});
   show(filters.dataset.pending||'all');
+  if(filters.dataset.pending)explore();
+  map.once('click moveend popupopen',explore);
+  map.getContainer().addEventListener('focusin',explore,{once:true});
+  if(!touch)map.getContainer().addEventListener('mouseenter',explore,{once:true});
   if('IntersectionObserver' in window){
    const seen=new IntersectionObserver(([entry])=>{
     if(entry.isIntersecting){seen.disconnect();startCredits()}

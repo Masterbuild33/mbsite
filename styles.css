@@ -261,6 +261,7 @@ footer .brand svg{width:36px}
 .zone a{text-decoration:underline}
 @media(max-width:650px){.zone div{grid-template-columns:1fr}}
 
+#map .leaflet-marker-icon.place:not(.property){padding:2px;box-sizing:border-box}
 #map .place:not(.property) span{transform:scale(var(--poi-scale,1));transform-origin:center}
 #map .leaflet-marker-icon.place:not(.property):hover span,#map .leaflet-marker-icon.place:not(.property):focus span{transform:scale(1.1)}
 #map .houseLabel{background:#243d35;color:#f7f4ee;box-shadow:0 2px 6px #243d3533}
