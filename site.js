@@ -456,6 +456,8 @@ if(tabs.length){
  },{passive:true});sync();
 }
 async function loadMap(){
+ const container=$('#map');
+ container.setAttribute('aria-busy','true');
  const css=document.createElement('link');
  css.rel='stylesheet';css.href='vendor/leaflet.css';
  const styled=new Promise((ok,fail)=>{css.onload=ok;css.onerror=fail});
@@ -467,15 +469,17 @@ async function loadMap(){
   });
  }
  try{
+  const renderer=window.WebGL2RenderingContext
+   ?script('vendor/maplibre-gl.js').then(()=>true,()=>false)
+   :Promise.resolve(false);
   await Promise.all([styled,script('vendor/leaflet.js'),script('harta.js?v=40')]);
-  initMap();
- }catch{ $('#status').textContent='Harta nu s-a încărcat. Reîncarcă pagina pentru a încerca din nou.' }
+  initMap(renderer,script);
+ }catch{
+  container.removeAttribute('aria-busy');
+  $('#status').textContent='Harta nu s-a încărcat. Reîncarcă pagina pentru a încerca din nou.';
+ }
 }
-async function sharpenMap(map,raster){
- if(limited||!window.WebGL2RenderingContext)return;
- const script=src=>new Promise((resolve,reject)=>{
-  const el=document.createElement('script');el.src=src;el.onload=resolve;el.onerror=reject;document.head.append(el);
- });
+async function showMapLayer(map,raster,renderer,script){
  const base=(id,type,layer,paint,extra={})=>({id,type,source:'osm','source-layer':layer,paint,...extra});
  const fill=(id,color,extra)=>base(id,'fill',id,{'fill-color':color},extra);
  const major=['match',['get','class'],['motorway','primary','trunk','secondary'],true,false];
@@ -492,33 +496,44 @@ async function sharpenMap(map,raster){
   text('districts','place',{'text-size':15,'text-font':['Noto Sans Bold']},{filter:['in','class','town','suburb','neighbourhood','quarter','village'],maxzoom:16}),
   text('street','transportation_name',{'symbol-placement':'line','symbol-spacing':320,'text-size':['interpolate',['linear'],['zoom'],11,12,16,15]},{minzoom:10})
  ]};
- let vector;
+ const ready=()=>map.getContainer().removeAttribute('aria-busy');
+ let vector,usingBackup=false;
+ const timeout=setTimeout(fallback,12000);
+ function fallback(){
+  if(usingBackup)return;
+  usingBackup=true;
+  clearTimeout(timeout);
+  if(vector&&map.hasLayer(vector))map.removeLayer(vector);
+  raster.addTo(map);
+  ready();
+ }
  try{
-  await script('vendor/maplibre-gl.js');
+  if(!await renderer)return fallback();
   await script('vendor/leaflet-maplibre-gl.js');
-  vector=L.maplibreGL({style,pixelRatio:Math.min(devicePixelRatio,2.5),padding:.12}).addTo(map);
-  const el=vector.getContainer();
-  el.style.opacity='0';
+  if(usingBackup)return;
+  vector=L.maplibreGL({style,pixelRatio:Math.min(devicePixelRatio,2.5),padding:.12});
+  vector.addTo(map);
   const gl=vector.getMaplibreMap();
-  const fallback=()=>{
-   if(!map.hasLayer(vector))return;
-   if(!map.hasLayer(raster))raster.addTo(map);
-   map.removeLayer(vector);
-  };
-  const timeout=setTimeout(fallback,17000);
-  gl.once('load',()=>{
+  // Reveal the first rendered streets without waiting for all the text labels.
+  function firstStreets(){
+   if(!gl.getSource('osm')||!gl.queryRenderedFeatures({layers:['roads','building']}).length)return;
+   gl.off('render',firstStreets);
    clearTimeout(timeout);
-   if(!gl.isSourceLoaded('osm'))return fallback();
-   el.style.opacity='1';
-   map.removeLayer(raster);
-   $('#status').textContent='';
+   ready();
+  }
+  gl.on('render',firstStreets);
+  gl.once('load',()=>{
+   gl.off('render',firstStreets);
+   clearTimeout(timeout);
+   if(!gl.queryRenderedFeatures({layers:['roads','building','landuse','water','park']}).length)return fallback();
+   ready();
   });
   gl.on('webglcontextlost',fallback);
-  gl.on('error',e=>{if(!e.tile)fallback()});
- }catch{if(vector&&map.hasLayer(vector))map.removeLayer(vector)}
+  gl.on('error',e=>{if(e.sourceId==='osm'&&!e.tile)fallback()});
+ }catch{fallback()}
 }
-function initMap(){
- if(!window.L||typeof fundal==='undefined')return;
+function initMap(renderer,script){
+ if(!window.L||typeof fundal==='undefined')throw new Error('Map dependencies unavailable');
  const touch=matchMedia('(pointer:coarse)').matches;
  const map=L.map('map',{scrollWheelZoom:false,fadeAnimation:!touch,markerZoomAnimation:true,zoomSnap:touch?0:1,bounceAtZoomLimits:!touch,inertiaMaxSpeed:touch?900:Infinity}).setView(punctVila,16);
  // Let a continuous wheel gesture cross the map without taking over page scroll.
@@ -577,18 +592,10 @@ function initMap(){
    return tile;
   }
  });
- const layer=new LatinTiles({attribution:fundal.credit,maxZoom:19,updateWhenIdle:touch,keepBuffer:touch?1:2}).addTo(map);
+ const layer=new LatinTiles({attribution:fundal.credit,maxZoom:19,updateWhenIdle:touch,keepBuffer:touch?1:2});
  layer.on('tileerror',()=>$('#status').textContent='Harta nu s-a încărcat complet.');
 
  map.setMinZoom(2);map.setMaxZoom(19);
- // The tinted base map and markers work immediately. Load detailed vector
- // rendering only for visitors exploring the map, outside the first gesture.
- let detailed=false;
- function explore(){
-  if(detailed)return;
-  detailed=true;
-  idle(()=>sharpenMap(map,layer));
- }
  const address='Strada Toamnei nr. 27A, Bragadiru';
  const homeIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 11 12 3l10 8M5 10v11h14V10M10 21v-7h4v7"/></svg>';
 
@@ -736,12 +743,9 @@ function initMap(){
    });
    map.fitBounds([punctVila,...points.map(p=>p.coords)],{padding:[40,55],maxZoom:16,animate:false});
   }
-  buttons.forEach(b=>{b.onclick=()=>{show(b.dataset.key);explore()}});
+  buttons.forEach(b=>{b.onclick=()=>show(b.dataset.key)});
   show(filters.dataset.pending||'all');
-  if(filters.dataset.pending)explore();
-  map.once('click moveend popupopen',explore);
-  map.getContainer().addEventListener('focusin',explore,{once:true});
-  if(!touch)map.getContainer().addEventListener('mouseenter',explore,{once:true});
+  showMapLayer(map,layer,renderer,script);
   if('IntersectionObserver' in window){
    const seen=new IntersectionObserver(([entry])=>{
     if(entry.isIntersecting){seen.disconnect();startCredits()}
@@ -758,10 +762,10 @@ if($('#map')){
   const button=e.target.closest('button');
   if(button){$('#filters').dataset.pending=button.dataset.key;start()}
  });
- if('IntersectionObserver' in window){
+ if(hero&&'IntersectionObserver' in window){
   const lazyMap=new IntersectionObserver(([entry])=>{
    if(entry.isIntersecting){lazyMap.disconnect();start()}
-  },{rootMargin:'380px 0px'});
+  },{rootMargin:'950px 0px'});
   lazyMap.observe($('#filters'));
  }else start();
 }
