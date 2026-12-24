@@ -551,6 +551,7 @@ dialog:has(img[src$="etapa-44.webp"]) .close{right:7%}
  .switch:has(button:nth-child(5)) button:nth-child(n+4){grid-column:span 3}
 }
 
+@media(min-width:761px){.grid.interiors{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .interiors .bedroom{position:relative;margin:0;min-width:0}
 .interiors .compare-icon{
  position:absolute;right:9px;bottom:9px;z-index:1;pointer-events:none;

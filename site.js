@@ -286,7 +286,7 @@ $('.close').onclick=()=>modal.close?modal.close():modal.removeAttribute('open');
 modal.onclick=e=>{if(e.target===modal)$('.close').click()};
 function bedroom(parent){
  const home=parent.classList.contains('stages');
- const rooms=[['16','16,5'],['15','15,9'],['13','13,5']];
+ const rooms=[['living','28,6'],['16','16,5'],['15','15,9'],['13','13,5']];
  const host=home?parent:parent.querySelector('.interiors');
  const cards=[], pairs=[];
  let current=0,visible=false,ready=false,played=false,timer;
@@ -300,7 +300,7 @@ function bedroom(parent){
    pair.hidden=i!==room;
    pair.classList.toggle('furnished',i===room&&current%2===1);
   });
-  cards[0].view.setAttribute('aria-label','Dormitor '+rooms[room][1]+' m², '+(current%2?'amenajat':'gol')+'. Imaginea următoare');
+  cards[0].view.setAttribute('aria-label',(rooms[room][0]==='living'?'Living ':'Dormitor ')+rooms[room][1]+' m², '+(current%2?'amenajat':'gol')+'. Imaginea următoare');
  }
  let requested=0;
  async function move(step){
@@ -366,7 +366,9 @@ function bedroom(parent){
   const pair=document.createElement('span');
   pair.className='room-pair';
   pair.hidden=i>0;
-  pair.innerHTML=`<img data-src="img/interior-${id}-gol.webp" alt="Dormitor ${area} m² înainte de amenajare"><span class="room-reveal"><img data-src="img/interior-${id}-amenajat.webp" alt="Randare de amenajare a dormitorului ${id==='15'?'matrimonial cu dressing și baie proprie':'cu balcon'} de ${area} m²"></span>`;
+  const before=id==='living'?'Living și loc de luat masa înainte de amenajare':`Dormitor ${area} m² înainte de amenajare`;
+  const after=id==='living'?'Randare a livingului cu canapea, masă lângă fereastră și scară din lemn':`Randare de amenajare a dormitorului ${id==='15'?'matrimonial cu dressing și baie proprie':'cu balcon'} de ${area} m²`;
+  pair.innerHTML=`<img data-src="img/interior-${id}-gol.webp" alt="${before}"><span class="room-reveal"><img data-src="img/interior-${id}-amenajat.webp" alt="${after}"></span>`;
   cards[0].view.append(pair);
   pairs.push(pair);
  });
@@ -388,7 +390,7 @@ function bedroom(parent){
    img.loading='eager';
    if(img.dataset.src){
     const small=img.dataset.src.replace('img/interior-', 'img/lite/camera-');
-    img.width=960;img.height=1280;
+    img.width=960;img.height=img.dataset.src.endsWith('living-amenajat.webp')?1231:1280;
     img.sizes='(max-width:760px) 88vw, (max-width:980px) 44vw, 18vw';
     img.srcset=small+' 540w, '+img.dataset.src+' 960w';
     img.src=img.dataset.src;
@@ -409,7 +411,7 @@ function bedroom(parent){
   cards.forEach(({figure})=>figure.querySelectorAll('button').forEach(b=>b.disabled=false));
   ready=true;
   schedule();
-  // On the homepage start the reveal without waiting for the other bedrooms.
+  // On the homepage start the reveal without waiting for the other rooms.
   if(home)for(let i=1;i<pairs.length;i++)await loadPair(i);
  }
  const target=home?cards[0].view:host;
