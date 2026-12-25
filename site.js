@@ -284,6 +284,34 @@ function zoom(button,files,title,index){
 }
 $('.close').onclick=()=>modal.close?modal.close():modal.removeAttribute('open');
 modal.onclick=e=>{if(e.target===modal)$('.close').click()};
+// One cycle for all five project cards, including the before/after reveal.
+const stageHold=600, stageReveal=1800, stageRest=3700;
+const stagePlayers=[];
+function syncStages(host){
+ let visible=false,timer,cycle=0;
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ function restart(){
+  clearTimeout(timer);
+  const token=++cycle;
+  if(!visible||document.hidden||modal.open)return;
+  async function run(first){
+   const actions=await Promise.all(stagePlayers.map(player=>player(first)));
+   if(token!==cycle)return;
+   actions.forEach(action=>action());
+   timer=setTimeout(()=>run(false),stageHold+stageRest+(reduced.matches?0:stageReveal));
+  }
+  run(true);
+ }
+ document.addEventListener('visibilitychange',restart);
+ modal.addEventListener('close',restart);
+ for(const type of ['click','keydown','touchend'])host.addEventListener(type,restart);
+ if('IntersectionObserver' in window){
+  new IntersectionObserver(([entry])=>{
+   visible=entry.isIntersecting;
+   restart();
+  }).observe(host);
+ }else{visible=true;restart()}
+}
 function bedroom(parent, exterior=false){
  const home=parent.classList.contains('stages');
  const rooms=exterior?[['intrare','Intrarea în vilă'],['terasa','Terasa dinspre grădină']]:[['living','28,6'],['16','16,5'],['15','15,9'],['13','13,5']];
@@ -294,8 +322,7 @@ function bedroom(parent, exterior=false){
  const single=i=>i>=rooms.length*2;
  const cards=[], pairs=[];
  let current=0,visible=false,ready=false,played=false,timer;
- const reduced=matchMedia('(prefers-reduced-motion: reduce)');
- const emptyMs=600, revealMs=1800, furnishedMs=3700;
+ const emptyMs=stageHold, revealMs=stageReveal;
  host.style.setProperty("--room-duration",revealMs+"ms");
  function select(index){
   current=(index+steps)%steps;
@@ -320,14 +347,12 @@ function bedroom(parent, exterior=false){
   if(target!==requested)return;
   select(target);schedule();
  }
- function advance(){move(1)}
+
  function schedule(){
   clearTimeout(timer);
   if(!ready||!visible||document.hidden||played)return;
   if(home){
-   // Fallback for browsers which skip transitionend, including reduced motion.
-   const delay=single(current)?furnishedMs:current%2?furnishedMs+(reduced.matches?0:revealMs):emptyMs;
-   timer=setTimeout(advance,delay);
+   if(!single(current)&&current%2===0)timer=setTimeout(()=>move(1),emptyMs);
   }else{
    timer=setTimeout(()=>{
     played=true;
@@ -403,12 +428,16 @@ function bedroom(parent, exterior=false){
    figure.ontouchend=e=>{const dx=e.changedTouches[0].clientX-start;if(Math.abs(dx)>55)move(dx<0?1:-1)};
   }
   select(0);
-  cards[0].view.addEventListener('transitionend',event=>{
-   if(!visible||document.hidden||current%2===0)return;
-   const active=pairs[Math.floor(current/2)];
-   if(event.target!==active.querySelector('.room-reveal')||event.propertyName!=='transform')return;
+  stagePlayers.push(async first=>{
    clearTimeout(timer);
-   timer=setTimeout(advance,furnishedMs);
+   const next=first?requested:(single(current)||current%2?current+1:current+2)%steps;
+   await loadPair(pairIndex(next));
+   return ()=>{
+    visible=ready=true;
+    requested=next;
+    select(next);
+    schedule();
+   };
   });
  }
  const loads=[];
@@ -439,18 +468,18 @@ function bedroom(parent, exterior=false){
   if(home)await loadPair(0);
   else await Promise.all(pairs.map((_,i)=>loadPair(i)));
   cards.forEach(({figure})=>figure.querySelectorAll('button').forEach(b=>b.disabled=false));
-  ready=true;
-  schedule();
+  if(!home){ready=true;schedule()}
   // On the homepage start the reveal without waiting for the other rooms.
   if(home)for(let i=1;i<rooms.length;i++)await loadPair(i);
  }
  const target=home||exterior?cards[0].view:host;
- document.addEventListener('visibilitychange',schedule);
+ if(!home)document.addEventListener('visibilitychange',schedule);
  if('IntersectionObserver' in window){
   const preload=new IntersectionObserver(([entry])=>{
    if(entry.isIntersecting){preload.disconnect();prepare()}
   },{rootMargin:'850px 0px'});
   preload.observe(target);
+  if(home)return;
   const observer=new IntersectionObserver(([entry])=>{
    visible=entry.isIntersecting&&entry.intersectionRatio>=.35;
    schedule();
@@ -829,11 +858,18 @@ if(hero){
   const show=bufferedSlides(btn,files.length,
    i=>'img/'+files[i],label,
    j=>{btn.onclick=()=>zoom(btn,files,name,j)});
-  carousel(figure,files.length,show);
+  let index=0;
+  const advance=carousel(figure,files.length,(i,step)=>{index=i;show(i,step)});
+  stagePlayers.push(async first=>{
+   const file=files[(index+1)%files.length];
+   if(!first)await requestImage(slideURL(file),12);
+   return ()=>{if(!first)advance(1)};
+  });
  }
 
 }
 
+if(hero)syncStages(document.querySelector('.stages'));
 if(panels.length){
  const jump=()=>{const p=panels.find(x=>'#'+x.id===location.hash);if(p)tabs[panels.indexOf(p)].click()};
  window.addEventListener('load',jump);window.addEventListener('hashchange',jump);
