@@ -552,16 +552,16 @@ dialog:has(img[src$="etapa-44.webp"]) .close{right:7%}
 }
 
 @media(min-width:761px){.grid.interiors{grid-template-columns:repeat(4,minmax(0,1fr))}}
-.interiors .bedroom{position:relative;margin:0;min-width:0}
-.interiors .compare-icon{
+:is(.interiors,#finisaje) .bedroom{position:relative;margin:0;min-width:0}
+:is(.interiors,#finisaje) .compare-icon{
  position:absolute;right:9px;bottom:9px;z-index:1;pointer-events:none;
  width:23px;height:23px;padding:3px;border-radius:6px;
  color:white;background:#142b25a6;transition:background .2s;
 }
-.interiors .room-view:is(:hover,:focus-visible) .compare-icon{background:#142b25d9}
-.interiors .room-view[aria-pressed=true] .compare-icon .half{transform:translateX(7px)}
+:is(.interiors,#finisaje) .room-view:is(:hover,:focus-visible) .compare-icon{background:#142b25d9}
+:is(.interiors,#finisaje) .room-view[aria-pressed=true] .compare-icon .half{transform:translateX(7px)}
 @media(max-width:760px){
- .interiors .compare-icon{right:6px;bottom:6px;width:19px;height:19px;padding:2px;border-radius:5px}
+ :is(.interiors,#finisaje) .compare-icon{right:6px;bottom:6px;width:19px;height:19px;padding:2px;border-radius:5px}
 }
 .bedroom .room-pair,.bedroom .room-reveal{position:absolute;inset:0;overflow:hidden}
 .bedroom .room-pair[hidden]{display:none}
@@ -737,3 +737,5 @@ p.lead{
  .offer-summary p{font-size:.9rem;text-align:left}
  .home-questions.faq summary{font-size:.93rem}
 }
+
+#finisaje .bedroom .room-view img{height:100%}
