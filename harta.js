@@ -4,8 +4,8 @@ const locations = {
   bus: [
     {"text":"Stația Ghidigeni nr. 59","address":"Strada Ghidigeni","coords":[44.401246,26.002627]},
     {"text":"Stația Mărgelelor nr. 5","address":"Strada Mărgelelor","coords":[44.398862,26.003083]},
-    {"text":"Cartierul Latin · 4448","address":"Prelungirea Ghencea","coords":[44.4077936,25.9902808],"source":"https://www.stb.ro/statii?ST=Cartierul+Latin"},
-    {"text":"Cartierul Latin · 4086","address":"Prelungirea Ghencea","coords":[44.4084891,25.992786],"source":"https://www.stb.ro/statii?ST=Cartierul+Latin"}
+    {"text":"Cartier Latin · 4448","address":"Prelungirea Ghencea","coords":[44.4077936,25.9902808],"source":"https://www.stb.ro/statii?ST=Cartierul+Latin"},
+    {"text":"Cartier Latin · 4086","address":"Prelungirea Ghencea","coords":[44.4084891,25.992786],"source":"https://www.stb.ro/statii?ST=Cartierul+Latin"}
   ],
   bench: [
     {"text":"Zonă verde","address":"Zona Mărăcineni – Ghidigeni","coords":[44.396313,25.993127]},
@@ -37,7 +37,7 @@ const locations = {
   food: [
     {"coords":[44.407374327352436,25.99004304113524],"text":"Trattoria al Forno"},
     {"coords":[44.411155469184564,26.01239578281126],"text":"Reve Mariage"},
-    {"text":"Mr Red Mexicanos","address":"Cartierul Latin, Prelungirea Ghencea","coords":[44.407274,25.988947],"source":"https://www.restaurants10.com/RO/Bragadiru/242768679817291/Mr-Red-Mexicanos"},
+    {"text":"Mr Red Mexicanos","address":"Cartier Latin, Prelungirea Ghencea","coords":[44.407274,25.988947],"source":"https://www.restaurants10.com/RO/Bragadiru/242768679817291/Mr-Red-Mexicanos"},
     {"text":"Red Wok","address":"Prelungirea Ghencea 45, bl. F1","coords":[44.405381,25.989756],"source":"https://www.redwok.ro/online-ordering"},
     {"text":"La Reina Pizza","address":"Strada Verii 15","coords":[44.400289,25.991554],"source":"https://www.lareinapizza.ro/contact"}
   ],
@@ -48,7 +48,7 @@ const locations = {
     {"text":"Bob și Soare","address":"Prelungirea Ghencea 47–49, bl. F5","coords":[44.406643,25.990005],"source":"https://www.findglocal.com/RO/Bucharest/461255684287893/Bob-si-Soare---Brutarie-cu-Mestesug"}
   ],
   cafea: [
-    {"text":"5 to go Cartierul Latin","address":"Prelungirea Ghencea 45B","coords":[44.405558,25.990519],"source":"https://www.restaurants10.com/RO/Bragadiru/118850261207018/5-to-go-Cartierul-Latin"},
+    {"text":"5 to go Cartier Latin","address":"Prelungirea Ghencea 45B","coords":[44.405558,25.990519],"source":"https://www.restaurants10.com/RO/Bragadiru/118850261207018/5-to-go-Cartierul-Latin"},
     {"text":"5 to go Ghencea 350B","address":"Prelungirea Ghencea 350B","coords":[44.408066,25.982895],"source":"https://easyreserv.io/ro/cafenea/5-to-go-prelungirea-ghencea-bucuresti-a994b1c1-f5df-4a80-9d6d-1d9ae7c4a389"}
   ],
   flower: [

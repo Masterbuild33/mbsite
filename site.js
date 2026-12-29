@@ -50,14 +50,14 @@ const photoAlt={
   "etapa-44.webp": "Vedere dinspre stradă a vilelor Latin Concept",
   "etapa-4.webp": "Fațada vilei și ferestrele de la etaj",
   "etapa-444.webp": "Fațada principală și spațiul din fața intrării",
-  "etapa-4444.webp": "Intrarea în vila din Cartierul Latin, Bragadiru",
+  "etapa-4444.webp": "Intrarea în vila din zona Cartier Latin, Bragadiru",
   "etapa-44444.webp": "Terasa acoperită și ferestrele dinspre curte",
   "etapa-444444.webp": "Circuitele încălzirii în pardoseală lângă scară",
   "etapa-4444444.webp": "Țevile de încălzire în pardoseală înainte de turnarea șapei",
   "etapa-44444444.webp": "Fereastră în panta acoperișului la mansardă",
   "etapa-444444444.webp": "Ferestrele de la mansardă și plafonul înclinat",
   "etapa-4444444444.webp": "Vedere de ansamblu a spațiului deschis din mansardă",
-  "slideshow2.webp": "Randare a fațadei unei vile individuale din Cartierul Latin, Bragadiru",
+  "slideshow2.webp": "Randare a fațadei unei vile individuale din zona Cartier Latin, Bragadiru",
   "slideshow1.webp": "Randare a intrării și a fațadei laterale",
   "slideshow3.webp": "Randare a vilei dinspre grădină",
   "slideshow4.webp": "Randare a terasei și a balconului de la etaj"
@@ -534,7 +534,7 @@ async function loadMap(){
   const renderer=window.WebGL2RenderingContext
    ?script('vendor/maplibre-gl.js').then(()=>true,()=>false)
    :Promise.resolve(false);
-  await Promise.all([styled,script('vendor/leaflet.js'),script('harta.js?v=40')]);
+  await Promise.all([styled,script('vendor/leaflet.js'),script('harta.js?v=83')]);
   initMap(renderer,script);
  }catch{
   container.removeAttribute('aria-busy');
