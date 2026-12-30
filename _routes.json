@@ -2,7 +2,8 @@
   "version": 1,
   "include": [
     "/", "/index*", "/caracteristici*", "/galerie*", "/localizare*",
-    "/informatii-tehnice*", "/achizitie*", "/contact*", "/sitemap*", "/robots.txt"
+    "/informatii-tehnice*", "/achizitie*", "/contact*", "/sitemap*", "/robots.txt",
+    "/clic-telefon/*"
   ],
   "exclude": []
 }

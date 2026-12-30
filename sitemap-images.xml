@@ -2,6 +2,10 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://latinconcept.ro/galerie</loc>
+    <image:image><image:loc>https://latinconcept.ro/img/interior-intrare-gol.webp</image:loc></image:image>
+    <image:image><image:loc>https://latinconcept.ro/img/interior-intrare-amenajat.webp</image:loc></image:image>
+    <image:image><image:loc>https://latinconcept.ro/img/interior-terasa-gol.webp</image:loc></image:image>
+    <image:image><image:loc>https://latinconcept.ro/img/interior-terasa-amenajat.webp</image:loc></image:image>
     <image:image><image:loc>https://latinconcept.ro/img/etapa-44.webp</image:loc></image:image>
     <image:image><image:loc>https://latinconcept.ro/img/etapa-4.webp</image:loc></image:image>
     <image:image><image:loc>https://latinconcept.ro/img/etapa-444.webp</image:loc></image:image>
